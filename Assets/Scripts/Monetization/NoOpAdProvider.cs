@@ -47,6 +47,10 @@ namespace Matatiempo.Monetization
             }
         }
 
+        public void PreloadRewarded()
+        {
+        }
+
         public void SetConsent(bool consent)
         {
         }

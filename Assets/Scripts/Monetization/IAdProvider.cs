@@ -11,6 +11,7 @@ namespace Matatiempo.Monetization
         void HideBanner();
         void ShowInterstitial();
         void ShowRewarded(Action<bool> onResult);
+        void PreloadRewarded();
         void SetConsent(bool consent);
     }
 }

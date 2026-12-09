@@ -32,6 +32,7 @@ namespace Matatiempo.Monetization
 
         private bool _initialized;
         private bool _rewardedReady;
+        private bool _rewardedLoading;
         private bool _interstitialReady;
         private bool _rewardGranted;
         private bool _eventsSubscribed;
@@ -47,6 +48,8 @@ namespace Matatiempo.Monetization
         private LevelPlayInterstitialAd _interstitialAd;
         private LevelPlayBannerAd _bannerAd;
 #endif
+
+        public event Action RewardedReadyChanged;
 
         public bool IsReady
         {
@@ -166,7 +169,34 @@ namespace Matatiempo.Monetization
 #endif
         }
 
+        public void PreloadRewarded()
+        {
 #if MATATIEMPO_UNITY_LEVELPLAY
+            LoadRewardedAd();
+#endif
+        }
+
+#if MATATIEMPO_UNITY_LEVELPLAY
+        private void LoadRewardedAd()
+        {
+            if (_rewardedAd == null || _rewardedReady || _rewardedLoading)
+            {
+                return;
+            }
+            _rewardedLoading = true;
+            _rewardedAd.LoadAd();
+        }
+
+        private void SetRewardedReady(bool ready)
+        {
+            if (_rewardedReady == ready)
+            {
+                return;
+            }
+            _rewardedReady = ready;
+            RewardedReadyChanged?.Invoke();
+        }
+
         private void HandleSdkInitSuccess(LevelPlayConfiguration configuration)
         {
             _initialized = true;
@@ -188,7 +218,7 @@ namespace Matatiempo.Monetization
             _rewardedAd.OnAdDisplayFailed += HandleRewardedAdDisplayFailed;
             _rewardedAd.OnAdClosed += HandleRewardedAdClosed;
             _rewardedAd.OnAdRewarded += HandleRewardedAdRewarded;
-            _rewardedAd.LoadAd();
+            LoadRewardedAd();
 
             _interstitialAd = new LevelPlayInterstitialAd(_interstitialAdUnitId);
             _interstitialAd.OnAdLoaded += HandleInterstitialAdLoaded;
@@ -249,13 +279,15 @@ namespace Matatiempo.Monetization
 
         private void HandleRewardedAdLoaded(LevelPlayAdInfo info)
         {
-            _rewardedReady = true;
+            _rewardedLoading = false;
+            SetRewardedReady(true);
             Debug.Log("[Matatiempo] Rewarded de LevelPlay listo para mostrarse.");
         }
 
         private void HandleRewardedAdLoadFailed(LevelPlayAdError error)
         {
-            _rewardedReady = false;
+            _rewardedLoading = false;
+            SetRewardedReady(false);
             Debug.LogWarning("[Matatiempo] Rewarded no disponible: " + (error != null ? error.ErrorMessage : "desconocido"));
         }
 
@@ -266,11 +298,9 @@ namespace Matatiempo.Monetization
         private void HandleRewardedAdDisplayFailed(LevelPlayAdInfo info, LevelPlayAdError error)
         {
             CompleteReward(false);
-            _rewardedReady = false;
-            if (_rewardedAd != null)
-            {
-                _rewardedAd.LoadAd();
-            }
+            SetRewardedReady(false);
+            _rewardedLoading = false;
+            LoadRewardedAd();
         }
 
         private void HandleRewardedAdClosed(LevelPlayAdInfo info)
@@ -279,11 +309,9 @@ namespace Matatiempo.Monetization
             {
                 CompleteReward(false);
             }
-            _rewardedReady = false;
-            if (_rewardedAd != null)
-            {
-                _rewardedAd.LoadAd();
-            }
+            SetRewardedReady(false);
+            _rewardedLoading = false;
+            LoadRewardedAd();
         }
 
         private void HandleRewardedAdRewarded(LevelPlayAdInfo info, LevelPlayReward reward)

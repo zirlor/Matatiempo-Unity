@@ -12,6 +12,5 @@ namespace Matatiempo.Monetization
         public string rewardedAdUnitId;
         public string bannerAdUnitId;
         public string interstitialAdUnitId;
-        public float rewardCooldownSeconds;
     }
 }

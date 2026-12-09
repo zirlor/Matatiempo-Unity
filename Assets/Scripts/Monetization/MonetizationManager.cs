@@ -28,8 +28,6 @@ namespace Matatiempo.Monetization
 
         private IAdProvider _provider;
         private bool _initialized;
-        private float _cooldownSeconds;
-        private float _lastRewardTime = float.MinValue;
 
         public bool Enabled { get; private set; }
 
@@ -43,10 +41,7 @@ namespace Matatiempo.Monetization
 
         public bool IsRewardedAvailable
         {
-            get
-            {
-                return IsRewardedReady && IsCooldownElapsed();
-            }
+            get { return IsRewardedReady; }
         }
 
         public bool IsInterstitialReady
@@ -91,9 +86,18 @@ namespace Matatiempo.Monetization
             DontDestroyOnLoad(gameObject);
         }
 
+        public static event Action RewardedReadyChanged;
+
+        private AdsManager _adsManager;
+
         private void Start()
         {
             ApplyConfig(LoadConfig());
+            if (_provider is AdsManager ads)
+            {
+                _adsManager = ads;
+                ads.RewardedReadyChanged += HandleRewardedReady;
+            }
             GameEvents.StateChanged += HandleStateChanged;
             GameState current = GameManager.Instance != null ? GameManager.Instance.State : GameState.MainMenu;
             HandleStateChanged(GameState.MainMenu, current);
@@ -101,6 +105,11 @@ namespace Matatiempo.Monetization
 
         private void OnDestroy()
         {
+            if (_adsManager != null)
+            {
+                _adsManager.RewardedReadyChanged -= HandleRewardedReady;
+                _adsManager = null;
+            }
             GameEvents.StateChanged -= HandleStateChanged;
         }
 
@@ -118,7 +127,6 @@ namespace Matatiempo.Monetization
         private void ApplyConfig(MonetizationConfig config)
         {
             Enabled = config != null && config.enabled;
-            _cooldownSeconds = config != null ? Mathf.Max(0f, config.rewardCooldownSeconds) : 0f;
             _initialized = true;
             _provider = config != null ? CreateProvider(config) : null;
             if (_provider != null)
@@ -159,21 +167,12 @@ namespace Matatiempo.Monetization
             {
                 return;
             }
-            if (!IsRewardedReady || !IsCooldownElapsed())
+            if (!IsRewardedReady)
             {
                 onResult(false);
                 return;
             }
-            _provider.ShowRewarded(rewarded =>
-            {
-                _lastRewardTime = Time.unscaledTime;
-                onResult(rewarded);
-            });
-        }
-
-        private bool IsCooldownElapsed()
-        {
-            return Time.unscaledTime - _lastRewardTime >= _cooldownSeconds;
+            _provider.ShowRewarded(rewarded => onResult(rewarded));
         }
 
         private void HandleStateChanged(GameState previous, GameState current)
@@ -190,6 +189,20 @@ namespace Matatiempo.Monetization
             {
                 ShowInterstitial();
             }
+            if (current == GameState.Playing || current == GameState.GameOver)
+            {
+                PreloadRewarded();
+            }
+        }
+
+        public void PreloadRewarded()
+        {
+            _provider?.PreloadRewarded();
+        }
+
+        private void HandleRewardedReady()
+        {
+            RewardedReadyChanged?.Invoke();
         }
 
         public void ShowBanner()

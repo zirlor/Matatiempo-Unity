@@ -37,6 +37,10 @@ namespace Matatiempo.Monetization
             Debug.Log("[Matatiempo] El provider unity_ads no gestiona interstitials. Usa provider \"levelplay\".");
         }
 
+        public void PreloadRewarded()
+        {
+        }
+
         public void SetConsent(bool consent)
         {
         }

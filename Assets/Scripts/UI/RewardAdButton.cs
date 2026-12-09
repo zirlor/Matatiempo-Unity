@@ -73,7 +73,7 @@ namespace Matatiempo.UI
 
             private void HandleStateChanged(GameState previous, GameState current)
             {
-                // El estado del juego puede afectar la disponibilidad del botón (ej: cooldown)
+                // El estado del juego puede afectar la disponibilidad del botón (ej: anuncio cargando)
                 Refresh();
             }
 

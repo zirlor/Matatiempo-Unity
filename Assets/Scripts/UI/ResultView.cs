@@ -28,12 +28,14 @@ namespace Matatiempo.UI
         {
             GameEvents.LevelCompleted += HandleLevelCompleted;
             GameEvents.GameLost += HandleGameLost;
+            MonetizationManager.RewardedReadyChanged += HandleRewardedReady;
         }
 
         private void OnDestroy()
         {
             GameEvents.LevelCompleted -= HandleLevelCompleted;
             GameEvents.GameLost -= HandleGameLost;
+            MonetizationManager.RewardedReadyChanged -= HandleRewardedReady;
         }
 
         protected override void Build()
@@ -95,6 +97,11 @@ namespace Matatiempo.UI
         }
 
         public override void RefreshLocalization()
+        {
+            ApplyResult();
+        }
+
+        private void HandleRewardedReady()
         {
             ApplyResult();
         }
@@ -175,19 +182,13 @@ namespace Matatiempo.UI
                 _title.text = _titleText;
             }
             bool canPlay = LivesManager.HasLives();
-            bool resumeEnabled = _resumeVisible
-                && canPlay
-                && MonetizationManager.Instance != null
-                && MonetizationManager.Instance.Enabled
-                && MonetizationManager.Instance.IsRewardedAvailable;
-            bool addLifeEnabled = _addLifeVisible
-                && MonetizationManager.Instance != null
-                && MonetizationManager.Instance.Enabled
-                && MonetizationManager.Instance.IsRewardedAvailable;
+            bool monetizationEnabled = MonetizationManager.Instance != null && MonetizationManager.Instance.Enabled;
+            bool adReady = monetizationEnabled && MonetizationManager.Instance.IsRewardedAvailable;
             _nextButton.gameObject.SetActive(_nextVisible && canPlay);
             _retryButton.gameObject.SetActive(_retryVisible && canPlay);
-            _resumeButton.gameObject.SetActive(resumeEnabled);
-            _addLifeButton.gameObject.SetActive(addLifeEnabled);
+            _resumeButton.gameObject.SetActive(_resumeVisible && canPlay && adReady);
+            _addLifeButton.gameObject.SetActive(_addLifeVisible && monetizationEnabled);
+            _addLifeButton.interactable = adReady;
             _menuButton.gameObject.SetActive(_menuVisible);
         }
     }
