@@ -161,11 +161,25 @@ namespace Matatiempo.UI
 
         private void BuildLevelArea(RectTransform root)
         {
+            // El bloque de texto se ancla al centro de la pantalla; en formatos
+            // cortos el título queda demasiado alto y toca el TopHUD. Se baja solo lo necesario
+            // para dejar 24 px de holgura sobre la altura del HUD.
+            float hudHeight = IsLandscape ? 96f : 80f;
+            float canvasHeight = root.rect.height > 0f ? root.rect.height : (IsLandscape ? 1080f : 960f);
+            float titleY = IsLandscape ? 280f : 430f;
+            float titleHeight = IsLandscape ? 120f : 66f;
+            float maxTitleTop = canvasHeight - hudHeight - 24f;
+            float titleTop = canvasHeight * 0.5f + titleY + titleHeight * 0.5f;
+            float titleShift = -Mathf.Max(0f, titleTop - maxTitleTop);
+
             if (IsLandscape)
             {
-                UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 96, UIUtils.TextColor, new Vector2(0, 280), new Vector2(900, 120));
-                _subtitleText = UIUtils.CreateCenteredText("Subtitle", root, LocalizationManager.Instance.GetText("subtitle"), 52, UIUtils.PrimaryColor, new Vector2(0, 180), new Vector2(700, 80));
-                _hintText = UIUtils.CreateCenteredText("Hint", root, LocalizationManager.Instance.GetText("hint"), 30, UIUtils.TextColor, new Vector2(0, 110), new Vector2(900, 60));
+                var titleText = UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 96, UIUtils.TextColor, new Vector2(0, 280f + titleShift), new Vector2(900, 120));
+                titleText.raycastTarget = false;
+                _subtitleText = UIUtils.CreateCenteredText("Subtitle", root, LocalizationManager.Instance.GetText("subtitle"), 52, UIUtils.PrimaryColor, new Vector2(0, 180f + titleShift), new Vector2(700, 80));
+                _subtitleText.raycastTarget = false;
+                _hintText = UIUtils.CreateCenteredText("Hint", root, LocalizationManager.Instance.GetText("hint"), 30, UIUtils.TextColor, new Vector2(0, 110f + titleShift), new Vector2(900, 60));
+                _hintText.raycastTarget = false;
 
                 _levelGridRect = UIUtils.CreateCenteredRect("LevelGrid", root, new Vector2(0, -70), new Vector2(900, 140));
                 _levelGrid = _levelGridRect.gameObject.AddComponent<GridLayoutGroup>();
@@ -178,9 +192,12 @@ namespace Matatiempo.UI
             }
             else
             {
-                UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 46, UIUtils.TextColor, new Vector2(0, 430), new Vector2(410, 66));
-                _subtitleText = UIUtils.CreateCenteredText("Subtitle", root, LocalizationManager.Instance.GetText("subtitle"), 26, UIUtils.PrimaryColor, new Vector2(0, 388), new Vector2(360, 38));
-                _hintText = UIUtils.CreateCenteredText("Hint", root, LocalizationManager.Instance.GetText("hint"), 18, UIUtils.TextColor, new Vector2(0, 352), new Vector2(410, 34));
+                var titleText = UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 46, UIUtils.TextColor, new Vector2(0, 430f + titleShift), new Vector2(410, 66));
+                titleText.raycastTarget = false;
+                _subtitleText = UIUtils.CreateCenteredText("Subtitle", root, LocalizationManager.Instance.GetText("subtitle"), 26, UIUtils.PrimaryColor, new Vector2(0, 388f + titleShift), new Vector2(360, 38));
+                _subtitleText.raycastTarget = false;
+                _hintText = UIUtils.CreateCenteredText("Hint", root, LocalizationManager.Instance.GetText("hint"), 18, UIUtils.TextColor, new Vector2(0, 352f + titleShift), new Vector2(410, 34));
+                _hintText.raycastTarget = false;
 
                 _levelGridRect = UIUtils.CreateCenteredRect("LevelGrid", root, new Vector2(0, 10), new Vector2(410, 300));
                 _levelGrid = _levelGridRect.gameObject.AddComponent<GridLayoutGroup>();
