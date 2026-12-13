@@ -17,6 +17,9 @@ namespace Matatiempo.UI
         private TextMeshProUGUI _hintText;
         private TextMeshProUGUI _consentStateLabel;
         private InstructionsModal _instructionsModal;
+        private TextMeshProUGUI _regenText;
+        private LivesRescueModal _livesRescueModal;
+        private float _lastRegenPoll = -999f;
 
         protected override void Build()
         {
@@ -42,6 +45,7 @@ namespace Matatiempo.UI
             _manager.Initialize(modal, livesText, settingsButton, closeButton);
             BuildConsentModal(root);
             BuildInstructionsModal(root);
+            BuildLivesRescueModal(root);
         }
 
         public override void RefreshLocalization()
@@ -57,7 +61,7 @@ namespace Matatiempo.UI
             if (_consentStateLabel != null)
             {
                 _consentStateLabel.text = LocalizationManager.Instance.GetText(
-                    MonetizationManager.GetConsent() ? "consent_enabled" : "consent_disabled");
+                MonetizationManager.GetConsent() ? "consent_enabled" : "consent_disabled");
             }
             // Refrescar labels de nivel con el nuevo idioma (reutiliza botones existentes)
             RebuildLevels();
@@ -77,6 +81,9 @@ namespace Matatiempo.UI
             Vector2 livesTextPos;
             Vector2 livesTextSize;
             int livesFont;
+            Vector2 regenPos;
+            Vector2 regenSize;
+            int regenFont;
             Vector2 settingsMin;
             Vector2 settingsMax;
             int settingsFont;
@@ -92,8 +99,11 @@ namespace Matatiempo.UI
                 iconX = -62f;
                 iconSize = 44f;
                 livesTextPos = new Vector2(25, 0);
-                livesTextSize = new Vector2(130, 60);
+                livesTextSize = new Vector2(110, 60);
                 livesFont = 32;
+                regenPos = new Vector2(136f, 0f);
+                regenSize = new Vector2(58f, 36f);
+                regenFont = 18;
                 settingsMin = new Vector2(-88, -32);
                 settingsMax = new Vector2(-24, 32);
                 settingsFont = 40;
@@ -109,8 +119,11 @@ namespace Matatiempo.UI
                 iconX = -57f;
                 iconSize = 40f;
                 livesTextPos = new Vector2(22, 0);
-                livesTextSize = new Vector2(120, 56);
+                livesTextSize = new Vector2(112, 56);
                 livesFont = 26;
+                regenPos = new Vector2(136f, 0f);
+                regenSize = new Vector2(50f, 32f);
+                regenFont = 14;
                 settingsMin = new Vector2(-76, -28);
                 settingsMax = new Vector2(-20, 28);
                 settingsFont = 34;
@@ -136,6 +149,11 @@ namespace Matatiempo.UI
             UIUtils.ApplySprite(icon, "Sprites/UI/PaperStyle/icon_star");
 
             TextMeshProUGUI livesText = UIUtils.CreateCenteredText("LivesText", livesBox, "x3", livesFont, UIUtils.TextColor, livesTextPos, livesTextSize);
+
+            _regenText = UIUtils.CreateCenteredText("LivesTimer", livesBox, string.Empty, regenFont, UIUtils.PrimaryColor, regenPos, regenSize);
+            _regenText.alignment = TextAlignmentOptions.Right;
+            _regenText.raycastTarget = false;
+            _regenText.gameObject.SetActive(false);
 
             RewardAdButton.Create(hudLeft, "RewardedAdButton", "+1", rewardFont, rewardSize);
 
@@ -494,10 +512,7 @@ namespace Matatiempo.UI
             for (int level = 1; level <= _maxLevel; level++)
             {
                 int captured = level;
-                levelButtons[level - 1] = UIUtils.CreateCenteredButton($"Level_{level}", _levelGridRect, string.Format(LocalizationManager.Instance.GetText("level_format"), level), fontSize, Vector2.zero, new Vector2(cellWidth, cellHeight), () =>
-                {
-                    GameManager.Instance.StartLevel(captured);
-                });
+                levelButtons[level - 1] = UIUtils.CreateCenteredButton($"Level_{level}", _levelGridRect, string.Format(LocalizationManager.Instance.GetText("level_format"), level), fontSize, Vector2.zero, new Vector2(cellWidth, cellHeight), () => OnLevelClicked(captured));
             }
             _levelSelection.ApplyLevels(levelButtons);
         }
@@ -536,12 +551,58 @@ namespace Matatiempo.UI
                 // Reasignar callback para el nivel correcto
                 button.onClick.RemoveAllListeners();
                 int captured = level;
-                button.onClick.AddListener(() =>
-                {
-                    if (AudioManager.Instance != null) AudioManager.Instance.PlayClick();
-                    GameManager.Instance.StartLevel(captured);
-                });
+                button.onClick.AddListener(() => OnLevelClicked(captured));
             }
+        }
+
+        private void OnLevelClicked(int level)
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayClick();
+            if (LivesManager.GetLives() <= 0 && _livesRescueModal != null)
+            {
+                _livesRescueModal.Show();
+                return;
+            }
+            GameManager.Instance.StartLevel(level);
+        }
+
+        private void BuildLivesRescueModal(RectTransform root)
+        {
+            var host = new GameObject("LivesRescueModalHost", typeof(RectTransform));
+            host.transform.SetParent(root, false);
+            var rect = (RectTransform)host.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            _livesRescueModal = host.AddComponent<LivesRescueModal>();
+            _livesRescueModal.Build((RectTransform)host.transform);
+        }
+
+        private void Update()
+        {
+            if (Time.unscaledTime - _lastRegenPoll < 0.25f) return;
+            _lastRegenPoll = Time.unscaledTime;
+            UpdateRegenText();
+        }
+
+        private void UpdateRegenText()
+        {
+            if (_regenText == null) return;
+            int lives = LivesManager.GetLives();
+            bool show = lives < LivesManager.MaxRegenLives;
+            _regenText.gameObject.SetActive(show);
+            if (!show) return;
+            int seconds = LivesRegenManager.Instance != null
+                ? LivesRegenManager.Instance.SecondsUntilNextLife()
+                : LivesManager.GetSecondsUntilNextLife();
+            _regenText.text = FormatTime(seconds);
+        }
+
+        private static string FormatTime(int seconds)
+        {
+            seconds = Mathf.Max(0, seconds);
+            return string.Format("{0:00}:{1:00}", seconds / 60, seconds % 60);
         }
     }
 }

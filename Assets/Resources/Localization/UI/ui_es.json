@@ -34,6 +34,11 @@
     { "key": "instructions_close", "value": "Entendido" },
     { "key": "clue_title", "value": "Pista" },
     { "key": "clue_close", "value": "Cerrar" },
-    { "key": "clue_fallback", "value": "No hay pista para esta palabra..." }
-  ]
+    { "key": "clue_fallback", "value": "No hay pista para esta palabra..." },
+        { "key": "lives_rescue_title", "value": "Sin vidas" },
+        { "key": "lives_rescue_body", "value": "Vuelve en {0} para ganar una vida, o mira un anuncio para ganar una vida ahora." },
+        { "key": "lives_rescue_ad", "value": "Ver anuncio (+1)" },
+        { "key": "lives_rescue_loading", "value": "Cargando anuncio..." },
+        { "key": "lives_rescue_close", "value": "Cerrar" }
+      ]
 }

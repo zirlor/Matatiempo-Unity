@@ -11,12 +11,27 @@ namespace Matatiempo.Core
         public const int MaxRegenLives = 3;
 
         public const string RegenTimestampKey = "matatiempo_lives_regen_ts";
-        public const int RegenIntervalSeconds = 1800;
+
+        // Regeneracion base: +1 vida cada 2 minutos mientras haya menos de 3 vidas.
+        public const int BaseRegenSeconds = 120;
+        public const int RegenIntervalSeconds = BaseRegenSeconds;
+
+        // Rescate sin anuncio: solo a 0 vidas, maximo 45s y minimo 30s.
+        public const int RescueRegenSeconds = 45;
+        public const int MinRescueRegenSeconds = 30;
+        public const int RescueGraceSeconds = 5;
+
+        // La marca temporal antigua guardaba segundos Unix; la nueva guarda ticks UTC.
+        // 1e12 ticks equivalen a ~27h desde 1970, por lo que cualquier valor nuevo
+        // (>1e12) es ticks y un valor anterior (segundos) se migra automaticamente.
+        private const long LegacyTimestampThreshold = 1000000000000L;
 
         // --- Cache en memoria para evitar polling continuo de PlayerPrefs ---
         private static bool _cacheValid;
         private static int _cachedLives;
         private static long _lastCalcTime;
+
+        private static long IntervalTicks => BaseRegenSeconds * TimeSpan.TicksPerSecond;
 
         /// <summary>
         /// Invalida la caché para forzar recálculo en la próxima lectura.
@@ -45,12 +60,12 @@ namespace Matatiempo.Core
                 return _cachedLives;
             }
 
-            long now = NowSeconds();
+            long now = NowTicks();
 
             // Si la caché es válida y no ha transcurrido suficiente tiempo como
             // para regenerar al menos una vida, devolver el valor cacheado.
-            // (MaxRegenLives <= 3, así que el intervalo de 1800s es el límite)
-            if (_cacheValid && (now - _lastCalcTime) < RegenIntervalSeconds)
+            // (MaxRegenLives <= 3, así que el intervalo de 120s es el límite)
+            if (_cacheValid && (now - _lastCalcTime) < IntervalTicks)
             {
                 return _cachedLives;
             }
@@ -82,7 +97,7 @@ namespace Matatiempo.Core
             }
 
             long elapsed = now - last;
-            if (elapsed < RegenIntervalSeconds)
+            if (elapsed < IntervalTicks)
             {
                 _cachedLives = lives;
                 _lastCalcTime = now;
@@ -90,7 +105,7 @@ namespace Matatiempo.Core
                 return lives;
             }
 
-            long grant = elapsed / RegenIntervalSeconds;
+            long grant = elapsed / IntervalTicks;
             int newLives = (int)Math.Min((long)MaxRegenLives, (long)lives + grant);
 
             if (newLives >= MaxRegenLives)
@@ -99,7 +114,7 @@ namespace Matatiempo.Core
             }
             else
             {
-                SetRegenTimestamp_NoSave(last + grant * RegenIntervalSeconds);
+                SetRegenTimestamp_NoSave(last + grant * IntervalTicks);
             }
             PlayerPrefs.SetInt(LivesKey, newLives);
             // No PlayerPrefs.Save() here — getter path must not flush to disk.
@@ -125,15 +140,18 @@ namespace Matatiempo.Core
         {
             int lives = Mathf.Max(0, Mathf.Min(MaxLives, GetLives() + amount));
             PlayerPrefs.SetInt(LivesKey, lives);
-            if (lives >= MaxLives)
+
+            // Cualquier cambio de vidas reinicia el ciclo de regeneración:
+            // si se llega al máximo se limpia la marca; si no, empieza de ahora.
+            if (lives >= MaxRegenLives)
             {
                 ClearRegenTimestamp_NoSave();
             }
             else
             {
-                EnsureRegenTimestamp_NoSave();
+                SetRegenTimestamp_NoSave(NowTicks());
             }
-            // Flush a disco solo en operaciones explícitas de modificación
+            // Flush a disco solo en operaciones explícitas de modificación.
             PlayerPrefs.Save();
             InvalidateCache();
             return lives;
@@ -149,25 +167,34 @@ namespace Matatiempo.Core
             long last = GetRegenTimestamp();
             if (last <= 0)
             {
-                return RegenIntervalSeconds;
+                return BaseRegenSeconds;
             }
-            long remain = RegenIntervalSeconds - (NowSeconds() - last);
-            remain = Math.Clamp(remain, 0L, RegenIntervalSeconds);
-            return (int)remain;
+            long remain = IntervalTicks - (NowTicks() - last);
+            remain = Math.Clamp(remain, 0L, IntervalTicks);
+            return (int)(remain / TimeSpan.TicksPerSecond);
         }
 
-        private static long NowSeconds()
+        private static long NowTicks()
         {
-            return DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            return DateTime.UtcNow.Ticks;
         }
 
         private static long GetRegenTimestamp()
         {
             long value;
-            if (!long.TryParse(PlayerPrefs.GetString(RegenTimestampKey, "0"), out value) || value < 0)
+            if (!long.TryParse(PlayerPrefs.GetString(RegenTimestampKey, "0"), out value) || value <= 0)
             {
                 return 0;
             }
+
+            if (value < LegacyTimestampThreshold)
+            {
+                // Formato antiguo (segundos Unix): migrar a ticks una sola vez.
+                long ticks = value * TimeSpan.TicksPerSecond;
+                PlayerPrefs.SetString(RegenTimestampKey, ticks.ToString());
+                return ticks;
+            }
+
             return value;
         }
 
@@ -178,14 +205,6 @@ namespace Matatiempo.Core
         private static void SetRegenTimestamp_NoSave(long timestamp)
         {
             PlayerPrefs.SetString(RegenTimestampKey, timestamp.ToString());
-        }
-
-        private static void EnsureRegenTimestamp_NoSave()
-        {
-            if (GetRegenTimestamp() <= 0)
-            {
-                SetRegenTimestamp_NoSave(NowSeconds());
-            }
         }
 
         private static void ClearRegenTimestamp_NoSave()

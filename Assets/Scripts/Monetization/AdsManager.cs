@@ -58,6 +58,16 @@ namespace Matatiempo.Monetization
             get { return _initialized && _interstitialReady; }
         }
 
+        public void LoadAd()
+        {
+#if MATATIEMPO_UNITY_LEVELPLAY
+            if (_initialized && _rewardedAd != null && !_rewardedReady)
+            {
+                _rewardedAd.LoadAd();
+            }
+#endif
+        }
+
         private void Awake()
         {
             if (_instance != null && _instance != this)
