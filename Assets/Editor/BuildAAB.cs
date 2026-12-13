@@ -4,7 +4,6 @@ using UnityEngine;
 
 public static class BuildAAB
 {
-    private const string BuildsFolder = "C:/Users/zirow/source/repos/IMRtecnologygroup/polixgamestudio/Paper Hangman Matatiempo/Paper Hangman Matatiempo/Builds";
 
     [MenuItem("Build/Build AAB")]
     public static void Build()
@@ -35,10 +34,10 @@ public static class BuildAAB
         EditorUserBuildSettings.buildAppBundle = buildAppBundle;
         EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
 
-        string fileName = "Matatiempo" + (buildAppBundle ? ".aab" : ".apk");
-        string outputPath = System.IO.Path.Combine(BuildsFolder, fileName).Replace('\\', '/');
+        string fileName = "Matatiempo-0.1.1-code5" + (buildAppBundle ? ".aab" : ".apk");
+        string outputPath = System.IO.Path.Combine(Application.dataPath, "..", "Releases", fileName).Replace('\\', '/');
 
-        System.IO.Directory.CreateDirectory(BuildsFolder);
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(outputPath));
 
         BuildPlayerOptions options = new BuildPlayerOptions
         {
