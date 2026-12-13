@@ -45,7 +45,6 @@ namespace Matatiempo.UI
         public void Refresh()
         {
             int unlocked = LevelManager.Instance.GetMaxLevelUnlocked();
-            bool canPlay = LivesManager.HasLives();
             for (int i = 0; i < _buttons.Length; i++)
             {
                 int level = i + 1;
@@ -54,7 +53,9 @@ namespace Matatiempo.UI
                 {
                     continue;
                 }
-                bool enabled = level <= unlocked && canPlay;
+                // Los niveles desbloqueados siempre responden; si no hay vidas,
+                // GameManager notifica y el menú ofrece el anuncio (sin soft-lock).
+                bool enabled = level <= unlocked;
                 button.interactable = enabled;
                 if (button.image != null)
                 {

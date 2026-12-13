@@ -17,6 +17,7 @@ namespace Matatiempo.Gameplay
         public int BadGuesses { get; private set; }
         public int RemainingGuesses => MaxBadGuesses - BadGuesses;
         public bool IsSolved { get; private set; }
+        public bool IsFailed { get; private set; }
 
         private readonly HashSet<int> _revealedIndexes = new HashSet<int>();
         private readonly HashSet<char> _guessedLetters = new HashSet<char>();
@@ -53,6 +54,7 @@ namespace Matatiempo.Gameplay
             TargetWord = word ?? string.Empty;
             BadGuesses = 0;
             IsSolved = false;
+            IsFailed = false;
             _revealedIndexes.Clear();
             _guessedLetters.Clear();
             _normalizedWord = NormalizeWord(TargetWord);
@@ -61,7 +63,7 @@ namespace Matatiempo.Gameplay
 
         public void Guess(char letter)
         {
-            if (IsSolved || string.IsNullOrEmpty(TargetWord))
+            if (IsSolved || IsFailed || string.IsNullOrEmpty(TargetWord))
             {
                 return;
             }
@@ -107,6 +109,7 @@ namespace Matatiempo.Gameplay
                 GameEvents.NotifyAttemptsChanged(BadGuesses);
                 if (BadGuesses >= MaxBadGuesses)
                 {
+                    IsFailed = true;
                     GameEvents.NotifyWordFailed(TargetWord);
                 }
             }
@@ -116,6 +119,23 @@ namespace Matatiempo.Gameplay
         {
             char normalized = NormalizeLetter(letter);
             return normalized != '\0' && _guessedLetters.Contains(normalized);
+        }
+
+        /// <summary>
+        /// Perdona fallos acumulados (rescate con anuncio recompensado).
+        /// Desbloquea la palabra si se había agotado el número de intentos.
+        /// </summary>
+        public int PerdonarFallos(int cantidad)
+        {
+            if (cantidad <= 0 || BadGuesses <= 0)
+            {
+                return 0;
+            }
+            int perdonados = Mathf.Min(cantidad, BadGuesses);
+            BadGuesses -= perdonados;
+            IsFailed = false;
+            GameEvents.NotifyAttemptsChanged(BadGuesses);
+            return perdonados;
         }
 
         private bool IsFullyRevealed()
@@ -189,9 +209,26 @@ namespace Matatiempo.Gameplay
                 case 'ì': case 'Ì': return 'i';
                 case 'ò': case 'Ò': return 'o';
                 case 'ù': case 'Ù': return 'u';
-                case 'ñ': case 'Ñ': return 'n';
+                // Variantes del francés y del portugués (diccionarios FR/PT).
+                case 'â': case 'Â': return 'a';
+                case 'ê': case 'Ê': return 'e';
+                case 'î': case 'Î': return 'i';
+                case 'ô': case 'Ô': return 'o';
+                case 'û': case 'Û': return 'u';
+                case 'ã': case 'Ã': return 'a';
+                case 'õ': case 'Õ': return 'o';
+                case 'å': case 'Å': return 'a';
+                case 'ä': case 'Ä': return 'a';
+                case 'ë': case 'Ë': return 'e';
+                case 'ï': case 'Ï': return 'i';
+                case 'ö': case 'Ö': return 'o';
                 case 'ü': case 'Ü': return 'u';
-                case 'ç': case 'Ç': return 'ç';
+                case 'ÿ': case 'Ÿ': return 'y';
+                case 'œ': case 'Œ': return 'o';
+                case 'æ': case 'Æ': return 'a';
+                case 'ß': return 's';
+                case 'ñ': case 'Ñ': return 'n';
+                case 'ç': case 'Ç': return 'c';
                 default:
                     if (letter >= 'A' && letter <= 'Z') return (char)(letter + 32);
                     if (letter >= 'a' && letter <= 'z') return letter;

@@ -1,9 +1,9 @@
 # BuildAndroid.ps1
 # Limpia caché de Gradle/Unity y lanza build AAB en batch mode
 
-$ProjectRoot = "C:\Users\zirow\source\repos\IMRtecnologygroup\polixgamestudio\Paper Hangman Matatiempo\Paper Hangman Matatiempo"
-$RepoRoot    = "C:\Users\zirow\source\repos\IMRtecnologygroup\polixgamestudio\Paper Hangman Matatiempo"
-$UnityExe    = "C:\Program Files\Unity\Hub\Editor\6000.5.0f1\Editor\Unity.exe"
+$ProjectRoot = "C:\Users\zirow\source\repos\Matatiempo-Unity"
+$RepoRoot    = "C:\Users\zirow\source\repos\Matatiempo-Unity"
+$UnityExe    = "C:\Users\zirow\AppData\Local\Unity\editors\6000.5.0f1\Editor\Unity.exe"
 $LogFile     = Join-Path $ProjectRoot "BuildLogs\UnityBuild_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
 
 New-Item -ItemType Directory -Force -Path (Split-Path $LogFile) | Out-Null
@@ -101,4 +101,3 @@ if ($Success) {
     } else {
         Write-Host "❌ Build APK falló. Revisa el log."
     }
-}

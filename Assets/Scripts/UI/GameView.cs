@@ -7,22 +7,28 @@ using Matatiempo.Gameplay;
 
 namespace Matatiempo.UI
 {
+    /// <summary>
+    /// Vista principal de juego.
+    /// Construye el HUD por código: TopBar_HUD (stats + título + botón de recompensa),
+    /// palabra objetivo, teclado y modales. Sin referencias a horcas (clasificación 10+).
+    /// </summary>
     public class GameView : View
     {
-        private TextMeshProUGUI _levelText;
+        private TextMeshProUGUI _headerTitleText;
         private TextMeshProUGUI _timerText;
         private TextMeshProUGUI _wordText;
         private TextMeshProUGUI _livesDisplayText;
+        private TextMeshProUGUI _levelDisplayText;
+        private TextMeshProUGUI _attemptsDisplayText;
         private TextMeshProUGUI _pauseLevelText;
+        private bool _alertaTiempo;
         private GameObject _pauseModal;
         private Button _resumeButton;
         private Button _quitButton;
         private PauseManager _pauseManager;
-        private TextMeshProUGUI _livesText;
         private InstructionsModal _instructionsModal;
         private HintModal _hintModal;
         private readonly Dictionary<char, Button> _keys = new Dictionary<char, Button>();
-        private readonly List<Image> _figureParts = new List<Image>();
 
         private void Awake()
         {
@@ -31,6 +37,7 @@ namespace Matatiempo.UI
             GameEvents.AttemptsChanged += HandleAttemptsChanged;
             GameEvents.TimeChanged += HandleTimeChanged;
             GameEvents.WordCompleted += HandleWordCompleted;
+            GameEvents.LivesChanged += HandleLivesChanged;
         }
 
         private void OnDestroy()
@@ -40,45 +47,38 @@ namespace Matatiempo.UI
             GameEvents.AttemptsChanged -= HandleAttemptsChanged;
             GameEvents.TimeChanged -= HandleTimeChanged;
             GameEvents.WordCompleted -= HandleWordCompleted;
+            GameEvents.LivesChanged -= HandleLivesChanged;
         }
 
         protected override void Build()
         {
             var root = (RectTransform)transform;
-            BuildBackground(root);
+            // Fondo transparente: el modo 3D (túnel) debe verse bajo el HUD.
+            BuildBackground(root, opaco: false);
             _keys.Clear();
-            _figureParts.Clear();
 
-            BuildTopHud(root);
+            BuildTopBar(root);
 
-            if (IsLandscape)
-            {
-                _levelText = UIUtils.CreateCenteredText("Level", root, string.Format(LocalizationManager.Instance.GetText("level_format"), 1), 36, UIUtils.PrimaryColor, new Vector2(0, 470), new Vector2(500, 60));
-                _timerText = UIUtils.CreateCenteredText("Timer", root, string.Format(LocalizationManager.Instance.GetText("time_format"), 0), 44, UIUtils.TextColor, new Vector2(600, 470), new Vector2(400, 60));
-                _wordText = UIUtils.CreateCenteredText("Word", root, string.Empty, 66, UIUtils.TextColor, new Vector2(0, 170), new Vector2(1600, 110));
-                _livesText = UIUtils.CreateCenteredText("Lives", root, string.Empty, 32, UIUtils.TextColor, new Vector2(-720, -150), new Vector2(420, 60));
-                BuildFigure(root, new Vector2(-640, 60), new Vector2(180, 210));
-                BuildKeyboard(root, new Vector2(0, -250), new Vector2(1250, 320), 100.8f, 86.4f, 19.2f, 100f, 46);
-            }
-            else
-            {
-                _levelText = UIUtils.CreateCenteredText("Level", root, string.Format(LocalizationManager.Instance.GetText("level_format"), 1), 24, UIUtils.PrimaryColor, new Vector2(-95, 448), new Vector2(130, 32));
-                _timerText = UIUtils.CreateCenteredText("Timer", root, string.Format(LocalizationManager.Instance.GetText("time_format"), 0), 24, UIUtils.TextColor, new Vector2(95, 448), new Vector2(130, 30));
-                _livesText = UIUtils.CreateCenteredText("Lives", root, string.Empty, 20, UIUtils.TextColor, new Vector2(0, 404), new Vector2(340, 32));
-                _wordText = UIUtils.CreateCenteredText("Word", root, string.Empty, 34, UIUtils.TextColor, new Vector2(0, 330), new Vector2(410, 56));
-                _wordText.enableAutoSizing = true;
-                _wordText.fontSizeMin = 18f;
-                _wordText.fontSizeMax = 40f;
-                BuildFigure(root, new Vector2(0, 170), new Vector2(190, 200));
-                BuildKeyboard(root, new Vector2(0, -320), new Vector2(410, 210), 43.2f, 40.8f, 6f, 52f, 22);
-            }
+            // --- Área inferior de juego (52% de la pantalla) con alto contraste ---
+            RectTransform bottomArea = UIUtils.CreateRect("BottomPlayArea_Panel", root, new Vector2(0f, 0f), new Vector2(1f, 0.52f), Vector2.zero, Vector2.zero);
+            Image bottomImage = bottomArea.gameObject.AddComponent<Image>();
+            bottomImage.color = new Color(0.07f, 0.08f, 0.11f, 0.96f);
+            bottomImage.raycastTarget = false;
 
+            // --- Palabra oculta (fuente grande, legible) ---
+            _wordText = UIUtils.CreateCenteredText("WordText", root, string.Empty, 68, Color.white, new Vector2(0, -86), new Vector2(972, 170));
+            _wordText.raycastTarget = false;
+            _wordText.outlineWidth = 0.22f;
+            _wordText.outlineColor = new Color(0f, 0f, 0f, 1f);
             _wordText.enableAutoSizing = true;
-            _wordText.fontSizeMin = IsLandscape ? 26f : 18f;
-            _wordText.fontSizeMax = IsLandscape ? 66f : 40f;
-            _wordText.textWrappingMode = TextWrappingModes.NoWrap;
+            _wordText.fontSizeMin = 40f;
+            _wordText.fontSizeMax = 76f;
+            _wordText.textWrappingMode = 0;
             _wordText.overflowMode = TextOverflowModes.Overflow;
             _wordText.alignment = TextAlignmentOptions.Center;
+
+            // --- Teclado virtual grande (97% ancho, 30% alto, margen para el banner) ---
+            BuildKeyboard(root, new Vector2(0, -499), new Vector2(1047, 576), 46);
 
             BuildPauseOverlay(root);
             _pauseManager = GetComponent<PauseManager>();
@@ -94,68 +94,188 @@ namespace Matatiempo.UI
             ApplyGameState();
         }
 
-        private void BuildTopHud(RectTransform root)
+        /// <summary>
+        /// TopBar_HUD: barra superior anclada arriba con HorizontalLayoutGroup.
+        /// Orden: StatsGroup (vidas + cronómetro) | Título (flexible) | Botón de recompensa.
+        /// Todos los textos con raycastTarget = false para no robar toques al botón.
+        /// </summary>
+        private void BuildTopBar(RectTransform root)
         {
-            RectTransform hud = UIUtils.CreateRect("TopHUD", root, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -88), Vector2.zero);
+            RectTransform topBar = UIUtils.CreateRect("TopBar_HUD", root, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -145), Vector2.zero);
+            topBar.pivot = new Vector2(0.5f, 1f);
 
-            Vector2 livesSize = IsLandscape ? new Vector2(360, 40) : new Vector2(100, 28);
-            Vector2 rewardSize = IsLandscape ? new Vector2(150, 40) : new Vector2(110, 28);
-            int rewardFont = IsLandscape ? 30 : 16;
-            Vector2 hudLeftMin = IsLandscape ? new Vector2(24, -20) : new Vector2(16, -14);
-            Vector2 hudLeftMax = IsLandscape ? new Vector2(544, 20) : new Vector2(236, 14);
+            // Fondo oscuro del HUD superior para legibilidad sobre el 3D.
+            Image topBarBackground = topBar.gameObject.AddComponent<Image>();
+            topBarBackground.color = new Color(0.05f, 0.06f, 0.08f, 0.88f);
+            topBarBackground.raycastTarget = false;
 
-            RectTransform hudLeft = UIUtils.CreateRect("HudLeft", hud, new Vector2(0, 0.5f), new Vector2(0, 0.5f), hudLeftMin, hudLeftMax);
-            HorizontalLayoutGroup layout = hudLeft.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 10;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
+            HorizontalLayoutGroup layout = topBar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(24, 24, 16, 16);
+            layout.spacing = 16;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
+            layout.childForceExpandHeight = true;
 
-            _livesDisplayText = UIUtils.CreateCenteredText("LivesDisplay", hudLeft, string.Format(LocalizationManager.Instance.GetText("lives_format"), 0), IsLandscape ? 30 : 16, UIUtils.TextColor, Vector2.zero, livesSize);
-            LayoutElement livesLayout = _livesDisplayText.gameObject.AddComponent<LayoutElement>();
-            livesLayout.preferredWidth = livesSize.x;
-            livesLayout.preferredHeight = livesSize.y;
+            RectTransform statsGroup = BuildStatsGroup(topBar);
+            LayoutElement statsElement = statsGroup.gameObject.AddComponent<LayoutElement>();
+            statsElement.minWidth = IsLandscape ? 300f : 220f;
+            statsElement.preferredWidth = IsLandscape ? 340f : 240f;
+            statsElement.flexibleWidth = 0f;
 
-            RewardAdButton.Create(hudLeft, "RewardedAdButton", "+1", rewardFont, rewardSize);
+            BuildHeaderTitle(topBar);
+
+            BuildRewardButton(topBar);
+        }
+
+        private RectTransform BuildStatsGroup(RectTransform topBar)
+        {
+            RectTransform stats = UIUtils.CreateRect("StatsGroup", topBar, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+
+            HorizontalLayoutGroup statsLayout = stats.gameObject.AddComponent<HorizontalLayoutGroup>();
+            statsLayout.spacing = 18;
+            statsLayout.childAlignment = TextAnchor.MiddleLeft;
+            statsLayout.childControlWidth = true;
+            statsLayout.childControlHeight = true;
+            statsLayout.childForceExpandWidth = false;
+            statsLayout.childForceExpandHeight = false;
+
+            Vector2 livesSize = IsLandscape ? new Vector2(150, 44) : new Vector2(110, 34);
+            _livesDisplayText = UIUtils.CreateText("LivesDisplay", stats, string.Empty, 34, Color.white, Vector2.zero, Vector2.zero, Vector2.zero, livesSize);
+            _livesDisplayText.raycastTarget = false;
+            LayoutElement livesElement = _livesDisplayText.gameObject.AddComponent<LayoutElement>();
+            livesElement.preferredWidth = livesSize.x;
+            livesElement.preferredHeight = livesSize.y;
+
+            Vector2 levelSize = IsLandscape ? new Vector2(90, 44) : new Vector2(70, 34);
+            _levelDisplayText = UIUtils.CreateText("LevelDisplay", stats, string.Empty, 34, Color.white, Vector2.zero, Vector2.zero, Vector2.zero, levelSize);
+            _levelDisplayText.raycastTarget = false;
+            _levelDisplayText.enableAutoSizing = true;
+            _levelDisplayText.fontSizeMin = 16f;
+            _levelDisplayText.fontSizeMax = 28f;
+            LayoutElement levelElement = _levelDisplayText.gameObject.AddComponent<LayoutElement>();
+            levelElement.preferredWidth = levelSize.x;
+            levelElement.preferredHeight = levelSize.y;
+
+            Vector2 attemptsSize = IsLandscape ? new Vector2(130, 44) : new Vector2(100, 34);
+            _attemptsDisplayText = UIUtils.CreateText("AttemptsDisplay", stats, string.Empty, 34, Color.white, Vector2.zero, Vector2.zero, Vector2.zero, attemptsSize);
+            _attemptsDisplayText.raycastTarget = false;
+            _attemptsDisplayText.enableAutoSizing = true;
+            _attemptsDisplayText.fontSizeMin = 14f;
+            _attemptsDisplayText.fontSizeMax = 26f;
+            LayoutElement attemptsElement = _attemptsDisplayText.gameObject.AddComponent<LayoutElement>();
+            attemptsElement.preferredWidth = attemptsSize.x;
+            attemptsElement.preferredHeight = attemptsSize.y;
+
+            Vector2 timerSize = IsLandscape ? new Vector2(150, 44) : new Vector2(110, 34);
+            _timerText = UIUtils.CreateText("Timer", stats, string.Empty, 34, Color.white, Vector2.zero, Vector2.zero, Vector2.zero, timerSize);
+            _timerText.raycastTarget = false;
+            LayoutElement timerElement = _timerText.gameObject.AddComponent<LayoutElement>();
+            timerElement.preferredWidth = timerSize.x;
+            timerElement.preferredHeight = timerSize.y;
+
+            return stats;
+        }
+
+        private void BuildHeaderTitle(RectTransform topBar)
+        {
+            _headerTitleText = UIUtils.CreateText("HeaderTitle", topBar, string.Empty, 38, new Color(0.984f, 0.749f, 0.141f, 1f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            _headerTitleText.raycastTarget = false;
+            _headerTitleText.enableAutoSizing = true;
+            _headerTitleText.fontSizeMin = 22f;
+            _headerTitleText.fontSizeMax = 42f;
+            _headerTitleText.overflowMode = TextOverflowModes.Ellipsis;
+            _headerTitleText.alignment = TextAlignmentOptions.Center;
+
+            LayoutElement titleElement = _headerTitleText.gameObject.AddComponent<LayoutElement>();
+            titleElement.flexibleWidth = 1f;
+        }
+
+        private void BuildRewardButton(RectTransform topBar)
+        {
+            Vector2 rewardSize = new Vector2(115, 115);
+            int rewardFont = 34;
+            RewardAdButton.Create(topBar, "RewardedAdButton", "+1", rewardFont, rewardSize);
+
+            Transform buttonTransform = topBar.Find("RewardedAdButton");
+            if (buttonTransform == null)
+            {
+                return;
+            }
+            Button button = buttonTransform.GetComponent<Button>();
+            LayoutElement element = buttonTransform.GetComponent<LayoutElement>();
+            if (element != null)
+            {
+                element.minWidth = IsLandscape ? 140f : 100f;
+                element.preferredWidth = rewardSize.x;
+                element.flexibleWidth = 0f;
+            }
+            if (button != null && button.image != null)
+            {
+                button.image.raycastTarget = true;
+            }
+        }
+
+        private void BuildPauseOverlay(RectTransform root)
+        {
+            RectTransform modal = UIUtils.CreateRect("PauseModal", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            UIUtils.CreateImage(modal, "Dim", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.8f));
+            _pauseModal = modal.gameObject;
+
+            Vector2 windowSize;
+            Vector2 levelPos;
+            Vector2 levelSize;
+            int levelFont;
+            Vector2 resumeSize;
+            Vector2 quitSize;
+            int buttonFont;
 
             if (IsLandscape)
             {
-                Button hintButton = UIUtils.CreateButton("HintButton", hud, GetHintLabel(), 24, UIUtils.TextColor, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-248, -32), new Vector2(-160, 32), ShowHint);
-                UIUtils.ApplyPaperButton(hintButton.image);
-                UIUtils.AddPaperShadow(hintButton.gameObject);
-                Button infoButton = UIUtils.CreateButton("InstructionsButton", hud, "?", 30, UIUtils.TextColor, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-160, -32), new Vector2(-96, 32), () => _instructionsModal?.Open());
-                UIUtils.ApplyPaperButton(infoButton.image);
-                UIUtils.AddPaperShadow(infoButton.gameObject);
-                Button pauseButton = UIUtils.CreateButton("PauseButton", hud, "II", 30, UIUtils.TextColor, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-88, -32), new Vector2(-24, 32), () =>
-                {
-                    if (_pauseManager != null)
-                    {
-                        _pauseManager.TogglePause();
-                    }
-                });
-                UIUtils.ApplyPaperButton(pauseButton.image);
-                UIUtils.AddPaperShadow(pauseButton.gameObject);
+                windowSize = new Vector2(760, 560);
+                levelPos = new Vector2(0, 185);
+                levelSize = new Vector2(600, 70);
+                levelFont = 46;
+                resumeSize = new Vector2(360, 90);
+                quitSize = new Vector2(300, 72);
+                buttonFont = 34;
             }
             else
             {
-                Button hintButton = UIUtils.CreateButton("HintButton", hud, GetHintLabel(), 16, UIUtils.TextColor, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-192, -28), new Vector2(-136, 28), ShowHint);
-                UIUtils.ApplyPaperButton(hintButton.image);
-                UIUtils.AddPaperShadow(hintButton.gameObject);
-                Button infoButton = UIUtils.CreateButton("InstructionsButton", hud, "?", 18, UIUtils.TextColor, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-128, -28), new Vector2(-80, 28), () => _instructionsModal?.Open());
-                UIUtils.ApplyPaperButton(infoButton.image);
-                UIUtils.AddPaperShadow(infoButton.gameObject);
-                Button pauseButton = UIUtils.CreateButton("PauseButton", hud, "II", 18, UIUtils.TextColor, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-64, -28), new Vector2(-16, 28), () =>
-                {
-                    if (_pauseManager != null)
-                    {
-                        _pauseManager.TogglePause();
-                    }
-                });
-                UIUtils.ApplyPaperButton(pauseButton.image);
-                UIUtils.AddPaperShadow(pauseButton.gameObject);
+                windowSize = new Vector2(440, 620);
+                levelPos = new Vector2(0, 225);
+                levelSize = new Vector2(400, 60);
+                levelFont = 38;
+                resumeSize = new Vector2(320, 84);
+                quitSize = new Vector2(280, 70);
+                buttonFont = 28;
             }
+
+            RectTransform window = UIUtils.CreateCenteredRect("PaperWindow", modal, Vector2.zero, windowSize);
+            Image windowBg = window.gameObject.AddComponent<Image>();
+            windowBg.color = UIUtils.PanelColor;
+            UIUtils.AddPaperShadow(window.gameObject);
+
+            _pauseLevelText = UIUtils.CreateCenteredText("LevelText", window, string.Format(LocalizationManager.Instance.GetText("level_format"), 1), levelFont, UIUtils.TextColor, levelPos, levelSize);
+            _pauseLevelText.raycastTarget = false;
+
+            _resumeButton = UIUtils.CreateCenteredButton("ResumeButton", window, LocalizationManager.Instance.GetText("resume"), buttonFont, new Vector2(0, 40), resumeSize, () =>
+            {
+                if (_pauseManager != null)
+                {
+                    _pauseManager.ResumeGame();
+                }
+            });
+            _quitButton = UIUtils.CreateCenteredButton("QuitToMenuButton", window, LocalizationManager.Instance.GetText("quit_to_menu"), buttonFont, new Vector2(0, -80), quitSize, () =>
+            {
+                if (_pauseManager != null)
+                {
+                    _pauseManager.QuitToMenu();
+                }
+            });
+
+            modal.gameObject.SetActive(false);
         }
 
         private void BuildInstructionsModal(RectTransform root)
@@ -202,64 +322,47 @@ namespace Matatiempo.UI
             }
         }
 
-        private void BuildPauseOverlay(RectTransform root)
+        /// <summary>
+        /// Teclado virtual grande: 3 filas con layout automático (Vertical + Horizontal),
+        /// teclas que ocupan todo el ancho y alto disponibles (área táctil amplia).
+        /// </summary>
+        private void BuildKeyboard(RectTransform root, Vector2 keyboardPosition, Vector2 keyboardSize, int fontSize)
         {
-            RectTransform modal = UIUtils.CreateRect("PauseModal", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            UIUtils.CreateImage(modal, "Dim", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.8f));
-            _pauseModal = modal.gameObject;
+            RectTransform keyboard = UIUtils.CreateCenteredRect("KeyboardContainer", root, keyboardPosition, keyboardSize);
 
-            Vector2 windowSize;
-            Vector2 levelPos;
-            Vector2 levelSize;
-            int levelFont;
-            Vector2 resumeSize;
-            Vector2 quitSize;
-            int buttonFont;
+            VerticalLayoutGroup vertical = keyboard.gameObject.AddComponent<VerticalLayoutGroup>();
+            vertical.spacing = 12f;
+            vertical.childControlWidth = true;
+            vertical.childControlHeight = true;
+            vertical.childForceExpandWidth = true;
+            vertical.childForceExpandHeight = true;
 
-            if (IsLandscape)
+            string[] rows = LocalizationManager.Instance.ActiveLanguage == "es"
+                ? new[] { "QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM" }
+                : new[] { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" };
+
+            for (int row = 0; row < rows.Length; row++)
             {
-                windowSize = new Vector2(760, 560);
-                levelPos = new Vector2(0, 185);
-                levelSize = new Vector2(600, 70);
-                levelFont = 46;
-                resumeSize = new Vector2(360, 90);
-                quitSize = new Vector2(300, 72);
-                buttonFont = 34;
-            }
-            else
-            {
-                windowSize = new Vector2(440, 620);
-                levelPos = new Vector2(0, 225);
-                levelSize = new Vector2(400, 60);
-                levelFont = 38;
-                resumeSize = new Vector2(320, 84);
-                quitSize = new Vector2(280, 70);
-                buttonFont = 28;
-            }
+                RectTransform fila = UIUtils.CreateCenteredRect($"Fila_{row}", keyboard, Vector2.zero, Vector2.zero);
+                HorizontalLayoutGroup horizontal = fila.gameObject.AddComponent<HorizontalLayoutGroup>();
+                horizontal.spacing = 8f;
+                horizontal.childControlWidth = true;
+                horizontal.childControlHeight = true;
+                horizontal.childForceExpandWidth = true;
+                horizontal.childForceExpandHeight = true;
 
-            RectTransform window = UIUtils.CreateCenteredRect("PaperWindow", modal, Vector2.zero, windowSize);
-            Image windowBg = window.gameObject.AddComponent<Image>();
-            windowBg.color = UIUtils.PanelColor;
-            UIUtils.AddPaperShadow(window.gameObject);
-
-            _pauseLevelText = UIUtils.CreateCenteredText("LevelText", window, string.Format(LocalizationManager.Instance.GetText("level_format"), 1), levelFont, UIUtils.TextColor, levelPos, levelSize);
-
-            _resumeButton = UIUtils.CreateCenteredButton("ResumeButton", window, LocalizationManager.Instance.GetText("resume"), buttonFont, new Vector2(0, 40), resumeSize, () =>
-            {
-                if (_pauseManager != null)
+                foreach (char letter in rows[row])
                 {
-                    _pauseManager.ResumeGame();
+                    Button button = UIUtils.CreateCenteredButton($"Key_{letter}", fila, letter.ToString(), fontSize, Vector2.zero, Vector2.zero, null);
+                    button.targetGraphic = button.image;
+                    var keyHandler = button.gameObject.AddComponent<KeyButtonHandler>();
+                    keyHandler.SetKey(letter);
+                    button.onClick.AddListener(keyHandler.OnClick);
+                    UIUtils.ApplyPaperKey(button.image);
+                    UIUtils.AddPaperShadow(button.gameObject);
+                    _keys.Add(letter, button);
                 }
-            });
-            _quitButton = UIUtils.CreateCenteredButton("QuitToMenuButton", window, LocalizationManager.Instance.GetText("quit_to_menu"), buttonFont, new Vector2(0, -80), quitSize, () =>
-            {
-                if (_pauseManager != null)
-                {
-                    _pauseManager.QuitToMenu();
-                }
-            });
-
-            modal.gameObject.SetActive(false);
+            }
         }
 
         private void ApplyGameState()
@@ -269,17 +372,23 @@ namespace Matatiempo.UI
                 return;
             }
 
-            // Cachear singletons y evaluar IsSolved una sola vez (no 28x en el loop de teclas)
             LocalizationManager localization = LocalizationManager.Instance;
             HangmanGameManager hangman = HangmanGameManager.Instance;
-            _levelText.text = string.Format(localization.GetText("level_format"), GameManager.Instance.CurrentLevel);
+
+            _headerTitleText.text = FormatoPuerta();
             _timerText.text = TimerManager.Instance != null ? string.Format(localization.GetText("time_format"), TimerManager.Instance.RemainingSeconds) : string.Empty;
+            if (_levelDisplayText != null)
+            {
+                _levelDisplayText.text = string.Format(localization.GetText("level_format"), GameManager.Instance.CurrentLevel);
+            }
 
             if (hangman != null)
             {
                 _wordText.text = hangman.DisplayWord;
-                _livesText.text = string.Format(localization.GetText("attempts_format"), hangman.RemainingGuesses);
-                SetFigureStage(hangman.BadGuesses);
+                if (_attemptsDisplayText != null)
+                {
+                    _attemptsDisplayText.text = hangman.RemainingGuesses.ToString();
+                }
                 bool solved = hangman.IsSolved;
                 foreach (KeyValuePair<char, Button> pair in _keys)
                 {
@@ -293,85 +402,18 @@ namespace Matatiempo.UI
             ApplyGameState();
         }
 
-        private void BuildFigure(RectTransform root, Vector2 figurePosition, Vector2 figureSize)
-        {
-            RectTransform container = UIUtils.CreateCenteredRect("Figure", root, figurePosition, figureSize);
-            _figureParts.Clear();
-
-            Image baseSprite = UIUtils.CreateCenteredImage("Base", container, new Vector2(-30, -88), new Vector2(160, 10), UIUtils.FigureColor);
-            UIUtils.ApplySprite(baseSprite, "Sprites/Hangman/base");
-            Image pole = UIUtils.CreateCenteredImage("Pole", container, new Vector2(-82, -42), new Vector2(10, 92), UIUtils.FigureColor);
-            UIUtils.ApplySprite(pole, "Sprites/Hangman/pole");
-            Image beam = UIUtils.CreateCenteredImage("Beam", container, new Vector2(-20, 4), new Vector2(114, 10), UIUtils.FigureColor);
-            UIUtils.ApplySprite(beam, "Sprites/Hangman/beam");
-            Image rope = UIUtils.CreateCenteredImage("Rope", container, new Vector2(37, -8), new Vector2(6, 24), UIUtils.FigureColor);
-            UIUtils.ApplySprite(rope, "Sprites/Hangman/rope");
-
-            Image head = UIUtils.CreateCenteredImage("Head", container, new Vector2(37, -24), new Vector2(18, 18), UIUtils.FigureColor);
-            UIUtils.ApplySprite(head, "Sprites/Hangman/head");
-            _figureParts.Add(head);
-            Image body = UIUtils.CreateCenteredImage("Body", container, new Vector2(37, -52), new Vector2(8, 38), UIUtils.FigureColor);
-            UIUtils.ApplySprite(body, "Sprites/Hangman/body");
-            _figureParts.Add(body);
-
-            Image leftArm = UIUtils.CreateCenteredImage("LeftArm", container, new Vector2(31, -44), new Vector2(16, 8), UIUtils.FigureColor);
-            UIUtils.ApplySprite(leftArm, "Sprites/Hangman/arm");
-            leftArm.rectTransform.localRotation = Quaternion.Euler(0, 0, 40);
-            _figureParts.Add(leftArm);
-
-            Image rightArm = UIUtils.CreateCenteredImage("RightArm", container, new Vector2(43, -44), new Vector2(16, 8), UIUtils.FigureColor);
-            UIUtils.ApplySprite(rightArm, "Sprites/Hangman/arm");
-            rightArm.rectTransform.localRotation = Quaternion.Euler(0, 0, -40);
-            _figureParts.Add(rightArm);
-
-            Image leftLeg = UIUtils.CreateCenteredImage("LeftLeg", container, new Vector2(31, -70), new Vector2(16, 8), UIUtils.FigureColor);
-            UIUtils.ApplySprite(leftLeg, "Sprites/Hangman/leg");
-            leftLeg.rectTransform.localRotation = Quaternion.Euler(0, 0, 35);
-            _figureParts.Add(leftLeg);
-
-            Image rightLeg = UIUtils.CreateCenteredImage("RightLeg", container, new Vector2(43, -70), new Vector2(16, 8), UIUtils.FigureColor);
-            UIUtils.ApplySprite(rightLeg, "Sprites/Hangman/leg");
-            rightLeg.rectTransform.localRotation = Quaternion.Euler(0, 0, -35);
-            _figureParts.Add(rightLeg);
-
-            SetFigureStage(0);
-        }
-
-        private void BuildKeyboard(RectTransform root, Vector2 keyboardPosition, Vector2 keyboardSize, float keyWidth, float keyHeight, float spacing, float startY, int fontSize)
-        {
-            RectTransform keyboard = UIUtils.CreateCenteredRect("Keyboard", root, keyboardPosition, keyboardSize);
-            string[] rows = LocalizationManager.Instance.ActiveLanguage == "es"
-                ? new[] { "QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM" }
-                : new[] { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" };
-
-            for (int row = 0; row < rows.Length; row++)
-            {
-                string keys = rows[row];
-                float totalWidth = keys.Length * keyWidth + (keys.Length - 1) * spacing;
-                float startX = -totalWidth * 0.5f + keyWidth * 0.5f;
-                float y = startY - row * (keyHeight + spacing);
-                for (int i = 0; i < keys.Length; i++)
-                {
-                    char letter = keys[i];
-                    float x = startX + i * (keyWidth + spacing);
-                    Button button = UIUtils.CreateCenteredButton($"Key_{letter}", keyboard, letter.ToString(), fontSize, new Vector2(x, y), new Vector2(keyWidth, keyHeight), null);
-                    // Handler sin allocations (antes: closure () => PressKey(letter))
-                    var keyHandler = button.gameObject.AddComponent<KeyButtonHandler>();
-                    keyHandler.SetKey(letter);
-                    button.onClick.AddListener(keyHandler.OnClick);
-                    UIUtils.ApplyPaperKey(button.image);
-                    UIUtils.AddPaperShadow(button.gameObject);
-                    _keys.Add(char.ToUpperInvariant(letter), button);
-                }
-            }
-        }
-
         private void HandleWordStarted(string word)
         {
-            _levelText.text = string.Format(LocalizationManager.Instance.GetText("level_format"), GameManager.Instance.CurrentLevel);
+            _headerTitleText.text = FormatoPuerta();
             _wordText.text = HangmanGameManager.Instance.DisplayWord;
-            _livesText.text = string.Format(LocalizationManager.Instance.GetText("attempts_format"), HangmanGameManager.MaxBadGuesses);
-            SetFigureStage(0);
+            if (_attemptsDisplayText != null)
+            {
+                _attemptsDisplayText.text = HangmanGameManager.MaxBadGuesses.ToString();
+            }
+            if (_levelDisplayText != null)
+            {
+                _levelDisplayText.text = string.Format(LocalizationManager.Instance.GetText("level_format"), GameManager.Instance.CurrentLevel);
+            }
             foreach (Button key in _keys.Values)
             {
                 key.interactable = true;
@@ -392,13 +434,52 @@ namespace Matatiempo.UI
 
         private void HandleAttemptsChanged(int badGuesses)
         {
-            _livesText.text = string.Format(LocalizationManager.Instance.GetText("attempts_format"), HangmanGameManager.MaxBadGuesses - badGuesses);
-            SetFigureStage(badGuesses);
+            if (_attemptsDisplayText != null)
+            {
+                _attemptsDisplayText.text = (HangmanGameManager.MaxBadGuesses - badGuesses).ToString();
+            }
         }
 
         private void HandleTimeChanged(int remaining, int total)
         {
             _timerText.text = string.Format(LocalizationManager.Instance.GetText("time_format"), remaining);
+
+            // Alerta de los últimos 10 segundos: color rojo + pulso de escala nativo + tick.
+            bool alerta = remaining <= 10 && remaining > 0;
+            if (alerta != _alertaTiempo)
+            {
+                _alertaTiempo = alerta;
+                _timerText.color = alerta ? Color.red : UIUtils.TextColor;
+                _timerText.transform.localScale = Vector3.one;
+            }
+            if (alerta)
+            {
+                AudioManager.Instance?.PlayTick();
+            }
+        }
+
+        private void Update()
+        {
+            if (!_alertaTiempo || _timerText == null)
+            {
+                return;
+            }
+            float pulso = 1f + Mathf.PingPong(Time.unscaledTime * 2f, 1f) * 0.15f;
+            _timerText.transform.localScale = Vector3.one * pulso;
+        }
+
+        /// <summary>
+        /// Título del HUD: progreso de puertas (MASTER PROMPT, sección 2.3).
+        /// </summary>
+        private string FormatoPuerta()
+        {
+            WordManager palabras = WordManager.Instance;
+            if (palabras == null || palabras.TotalWords <= 0)
+            {
+                return string.Format(LocalizationManager.Instance.GetText("level_format"), GameManager.Instance.CurrentLevel);
+            }
+            int actual = Mathf.Clamp(palabras.CurrentWordIndex + 1, 1, palabras.TotalWords);
+            return "Puerta " + actual + "/" + palabras.TotalWords;
         }
 
         private void HandleWordCompleted(string word)
@@ -409,11 +490,11 @@ namespace Matatiempo.UI
             }
         }
 
-        private void SetFigureStage(int stage)
+        private void HandleLivesChanged(int lives)
         {
-            for (int i = 0; i < _figureParts.Count; i++)
+            if (_livesDisplayText != null)
             {
-                _figureParts[i].gameObject.SetActive(i < stage);
+                _livesDisplayText.text = "x" + Mathf.Max(0, lives);
             }
         }
     }

@@ -68,6 +68,7 @@ namespace Matatiempo.Core
             if (!LivesManager.HasLives())
             {
                 Debug.LogWarning("Sin vidas suficientes. Mira un anuncio para ganar +1 vida.");
+                GameEvents.NotifyLivesExhausted();
                 return false;
             }
             if (_runInProgress && level == _runLevel)
@@ -118,7 +119,8 @@ namespace Matatiempo.Core
                 StopCoroutine(_pendingNextWord);
                 _pendingNextWord = null;
             }
-            SetState(GameState.Paused);
+            // Reanudar el run suspendido debe volver a Playing, no quedarse en Paused.
+            SetState(GameState.Playing);
         }
 
         private void HandleWordCompleted(string word)
@@ -143,25 +145,49 @@ namespace Matatiempo.Core
 
         private void HandleWordFailed(string word)
         {
-            LoseLifeAndGameOver();
+            FallarPalabra();
         }
 
         private void HandleTimeUp()
         {
-            LoseLifeAndGameOver();
+            FallarPalabra();
         }
 
-        private void LoseLifeAndGameOver()
+        /// <summary>
+        /// Fallar una palabra descuenta 1 vida y la reintenta.
+        /// La partida solo se pierde cuando no quedan vidas.
+        /// </summary>
+        private void FallarPalabra()
         {
             if (State != GameState.Playing && State != GameState.Paused)
             {
                 return;
             }
-            _runInProgress = false;
+
             int lives = LivesManager.AddLives(-1);
             GameEvents.NotifyLivesChanged(lives);
-            GameEvents.NotifyGameLost();
-            SetState(GameState.GameOver);
+
+            if (lives <= 0)
+            {
+                _runInProgress = false;
+                GameEvents.NotifyGameLost();
+                SetState(GameState.GameOver);
+                return;
+            }
+
+            string palabra = WordManager.Instance != null
+                ? WordManager.Instance.RetryCurrentWord()
+                : null;
+            if (string.IsNullOrEmpty(palabra))
+            {
+                _runInProgress = false;
+                GameEvents.NotifyGameLost();
+                SetState(GameState.GameOver);
+                return;
+            }
+
+            SetState(GameState.Playing);
+            GameEvents.NotifyWordStarted(palabra);
         }
 
         private IEnumerator StartNextWordDeferred()

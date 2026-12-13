@@ -8,7 +8,7 @@ namespace Matatiempo.Core
 
         public const string MaxLevelKey = "MaxLevelUnlocked";
         public const int DefaultLevel = 1;
-        public const int MaxProgressionLevel = 10;
+        public const int MaxProgressionLevel = LevelProgression.MaxLevel;
 
         private void Awake()
         {

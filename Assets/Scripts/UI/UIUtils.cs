@@ -76,7 +76,7 @@ namespace Matatiempo.UI
             text.text = content;
             text.fontSize = fontSize;
             text.color = color;
-            text.enableWordWrapping = false;
+            text.textWrappingMode = 0; // TextWrappingMode.NoWrap
             return text;
         }
 
@@ -88,7 +88,7 @@ namespace Matatiempo.UI
             text.fontSize = fontSize;
             text.color = color;
             text.alignment = TextAlignmentOptions.Center;
-            text.enableWordWrapping = false;
+            text.textWrappingMode = 0; // TextWrappingMode.NoWrap
             return text;
         }
 

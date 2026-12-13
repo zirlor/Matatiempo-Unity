@@ -77,15 +77,15 @@ namespace Matatiempo.UI
                 {
                     GameManager.Instance.StartLevel(GameManager.Instance.CurrentLevel + 1);
                 });
-                _retryButton = UIUtils.CreateCenteredButton("Retry", root, LocalizationManager.Instance.GetText("retry"), 24, new Vector2(0, 35), new Vector2(400, 60), () =>
+                _retryButton = UIUtils.CreateCenteredButton("Retry", root, LocalizationManager.Instance.GetText("retry"), 24, new Vector2(0, -35), new Vector2(400, 60), () =>
                 {
                     GameManager.Instance.StartLevel(GameManager.Instance.CurrentLevel);
                 });
-                _addLifeButton = UIUtils.CreateCenteredButton("AddLife", root, LocalizationManager.Instance.GetText("add_life"), 20, new Vector2(0, 125), new Vector2(400, 60), () =>
+                _addLifeButton = UIUtils.CreateCenteredButton("AddLife", root, LocalizationManager.Instance.GetText("add_life"), 20, new Vector2(0, 55), new Vector2(400, 60), () =>
                 {
                     MonetizationManager.Instance.ShowRewardedAd(HandleAddLifeReward);
                 });
-                _menuButton = UIUtils.CreateCenteredButton("Menu", root, LocalizationManager.Instance.GetText("menu_main"), 24, new Vector2(0, -55), new Vector2(400, 60), () =>
+                _menuButton = UIUtils.CreateCenteredButton("Menu", root, LocalizationManager.Instance.GetText("menu_main"), 24, new Vector2(0, -125), new Vector2(400, 60), () =>
                 {
                     GameManager.Instance.SetState(GameState.MainMenu);
                 });

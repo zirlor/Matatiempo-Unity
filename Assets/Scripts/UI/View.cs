@@ -42,10 +42,20 @@ namespace Matatiempo.UI
 
         protected abstract void Build();
 
-        protected void BuildBackground(RectTransform root)
+        /// <summary>
+        /// Crea el fondo de la vista. En el modo 3D (GameView) el fondo debe ser
+        /// transparente para no tapar el túnel; en menú y resultados se mantiene opaco.
+        /// Nunca intercepta toques (raycastTarget = false).
+        /// </summary>
+        protected void BuildBackground(RectTransform root, bool opaco = true)
         {
-            Image background = UIUtils.CreateImage(root, "Background", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, UIUtils.PanelColor);
-            UIUtils.ApplySprite(background, "Sprites/UI/background");
+            Color color = opaco ? UIUtils.PanelColor : new Color(1f, 1f, 1f, 0f);
+            Image background = UIUtils.CreateImage(root, "Background", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, color);
+            background.raycastTarget = false;
+            if (opaco)
+            {
+                UIUtils.ApplySprite(background, "Sprites/UI/background");
+            }
         }
     }
 }

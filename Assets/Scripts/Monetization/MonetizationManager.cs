@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using Matatiempo.Core;
 
@@ -188,8 +189,18 @@ namespace Matatiempo.Monetization
             }
             if (current == GameState.LevelCompleted || current == GameState.GameOver)
             {
-                ShowInterstitial();
+                StartCoroutine(MostrarInterstitialDiferido());
             }
+        }
+
+        /// <summary>
+        /// Muestra el interstitial un instante después del cambio de estado para que la UI
+        /// termine la transición; evita el "Activity pause timeout" (ANR) del emulador.
+        /// </summary>
+        private IEnumerator MostrarInterstitialDiferido()
+        {
+            yield return new WaitForSeconds(0.8f);
+            ShowInterstitial();
         }
 
         public void ShowBanner()

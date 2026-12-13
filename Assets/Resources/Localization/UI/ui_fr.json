@@ -1,7 +1,7 @@
 {
   "language": "fr",
   "entries": [
-    { "key": "subtitle", "value": "Le Pendu" },
+    { "key": "subtitle", "value": "Le Tunnel des Portes Scellées" },
     { "key": "hint", "value": "Devinez les mots avant la fin du temps" },
     { "key": "settings", "value": "Paramètres" },
     { "key": "language", "value": "Langue" },
@@ -16,7 +16,7 @@
     { "key": "add_life", "value": "Gagner une vie (+1)" },
     { "key": "resume_ad", "value": "Regarder une pub pour continuer" },
     { "key": "menu_main", "value": "Menu principal" },
-    { "key": "title_lost", "value": "Vous avez perdu" },
+    { "key": "title_lost", "value": "Porte scellée" },
     { "key": "title_level_completed", "value": "Niveau {0} terminé !" },
     { "key": "title_add_life", "value": "+1 vie !" },
     { "key": "consent_title", "value": "Consentement aux publicités" },
@@ -28,7 +28,7 @@
     { "key": "consent_disabled", "value": "Désactivées" },
     { "key": "instructions_title", "value": "Comment jouer" },
     { "key": "instructions_step1", "value": "Devinez le mot caché lettre par lettre." },
-    { "key": "instructions_step2", "value": "Chaque erreur dessine le pendu — 6 essais au total." },
+    { "key": "instructions_step2", "value": "Chaque erreur éteint une torche — tu as 6 essais." },
     { "key": "instructions_step3", "value": "Complétez le mot avant la fin du temps." },
     { "key": "instructions_step4", "value": "Plus de vies ? Regardez une publicité pour continuer." },
     { "key": "instructions_close", "value": "Compris" },

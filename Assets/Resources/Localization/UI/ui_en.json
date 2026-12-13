@@ -1,7 +1,7 @@
 {
   "language": "en",
   "entries": [
-    { "key": "subtitle", "value": "The Hangman" },
+    { "key": "subtitle", "value": "The Sealed Doors Tunnel" },
     { "key": "hint", "value": "Guess the words before time runs out" },
     { "key": "settings", "value": "Settings" },
     { "key": "language", "value": "Language" },
@@ -16,7 +16,7 @@
     { "key": "add_life", "value": "Get life (+1)" },
     { "key": "resume_ad", "value": "Watch ad to continue" },
     { "key": "menu_main", "value": "Main menu" },
-    { "key": "title_lost", "value": "You lost" },
+    { "key": "title_lost", "value": "Door sealed" },
     { "key": "title_level_completed", "value": "Level {0} completed!" },
     { "key": "title_add_life", "value": "+1 life!" },
     { "key": "consent_title", "value": "Ad consent" },
@@ -28,7 +28,7 @@
     { "key": "consent_disabled", "value": "Disabled" },
     { "key": "instructions_title", "value": "How to play" },
     { "key": "instructions_step1", "value": "Guess the hidden word letter by letter." },
-    { "key": "instructions_step2", "value": "Each wrong guess draws the hangman — 6 attempts total." },
+    { "key": "instructions_step2", "value": "Each mistake puts out a torch — you have 6 tries." },
     { "key": "instructions_step3", "value": "Complete the word before time runs out." },
     { "key": "instructions_step4", "value": "Out of lives? Watch a rewarded ad to keep playing." },
     { "key": "instructions_close", "value": "Got it" },

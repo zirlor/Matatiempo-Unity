@@ -76,10 +76,10 @@ namespace Matatiempo.Gameplay
             {
                 StopCountdown();
             }
-            // Reanudar el timer al reanudar desde pausa (Playing <- Paused)
-            else if (previous == GameState.Paused && current == GameState.Playing)
+            // Reanudar el timer al volver a Playing (desde pausa o desde el menú)
+            else if (current == GameState.Playing && RemainingSeconds > 0)
             {
-                if (RemainingSeconds > 0)
+                if (!IsRunning)
                 {
                     IsRunning = true;
                     GameEvents.NotifyTimeChanged(RemainingSeconds, TotalSeconds);
@@ -106,6 +106,26 @@ namespace Matatiempo.Gameplay
                 StopCoroutine(_tickRoutine);
                 _tickRoutine = null;
             }
+        }
+
+        /// <summary>
+        /// Añade segundos extra al cronómetro (rescate con anuncio recompensado).
+        /// Reanuda la cuenta si estaba detenida y quedaba tiempo.
+        /// </summary>
+        public void AddSeconds(int segundos)
+        {
+            if (segundos <= 0)
+            {
+                return;
+            }
+            RemainingSeconds += segundos;
+            TotalSeconds = Mathf.Max(TotalSeconds, RemainingSeconds);
+            if (!IsRunning && RemainingSeconds > 0)
+            {
+                IsRunning = true;
+                _tickRoutine = StartCoroutine(Tick());
+            }
+            GameEvents.NotifyTimeChanged(RemainingSeconds, TotalSeconds);
         }
 
         private IEnumerator Tick()

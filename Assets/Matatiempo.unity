@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &912327429
+--- !u!1 &941531330
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 912327432}
-  - component: {fileID: 912327431}
-  - component: {fileID: 912327430}
+  - component: {fileID: 941531333}
+  - component: {fileID: 941531332}
+  - component: {fileID: 941531331}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -137,21 +137,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &912327430
+--- !u!81 &941531331
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 912327429}
+  m_GameObject: {fileID: 941531330}
   m_Enabled: 1
---- !u!20 &912327431
+--- !u!20 &941531332
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 912327429}
+  m_GameObject: {fileID: 941531330}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
@@ -196,13 +196,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &912327432
+--- !u!4 &941531333
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 912327429}
+  m_GameObject: {fileID: 941531330}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
@@ -211,7 +211,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1499748733
+--- !u!1 &1649538309
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -219,139 +219,34 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1499748743}
-  - component: {fileID: 1499748742}
-  - component: {fileID: 1499748741}
-  - component: {fileID: 1499748740}
-  - component: {fileID: 1499748739}
-  - component: {fileID: 1499748738}
-  - component: {fileID: 1499748737}
-  - component: {fileID: 1499748736}
-  - component: {fileID: 1499748735}
-  - component: {fileID: 1499748734}
+  - component: {fileID: 1649538311}
+  - component: {fileID: 1649538310}
   m_Layer: 0
-  m_Name: Bootstrap
+  m_Name: UI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1499748734
+--- !u!114 &1649538310
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
+  m_GameObject: {fileID: 1649538309}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59f3bcdcfb6bd1443ac6b22af97ffba7, type: 3}
+  m_Script: {fileID: 11500000, guid: 5fb40d41745d8f34ab58db7c31bd1d2f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Monetization.AdsManager
---- !u!114 &1499748735
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3905ef0162a09874198da469918d80a6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Monetization.MonetizationManager
---- !u!114 &1499748736
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d76cfb76a08a2c4f831f98a258816c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.AudioManager
---- !u!114 &1499748737
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2f986b6fc97ad374ca316b4a295fbb73, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Gameplay.TimerManager
---- !u!114 &1499748738
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ea50053ef6abaa0468af5a678a11753c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Gameplay.HangmanGameManager
---- !u!114 &1499748739
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f35215b07a90644b8af20086a546acf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.WordManager
---- !u!114 &1499748740
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7822add6d26a0ee4aabfd18e98c206a2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.LocalizationManager
---- !u!114 &1499748741
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94382668b6322dd44825b217f3326118, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.LevelManager
---- !u!114 &1499748742
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cbfbb518ff71cb14faebed9b0265b2e3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.GameManager
-  startupLanguage: es
---- !u!4 &1499748743
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.UI.UIManager
+--- !u!4 &1649538311
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1499748733}
+  m_GameObject: {fileID: 1649538309}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -360,7 +255,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1531505095
+--- !u!1 &1654875535
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -368,34 +263,139 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1531505097}
-  - component: {fileID: 1531505096}
+  - component: {fileID: 1654875545}
+  - component: {fileID: 1654875544}
+  - component: {fileID: 1654875543}
+  - component: {fileID: 1654875542}
+  - component: {fileID: 1654875541}
+  - component: {fileID: 1654875540}
+  - component: {fileID: 1654875539}
+  - component: {fileID: 1654875538}
+  - component: {fileID: 1654875537}
+  - component: {fileID: 1654875536}
   m_Layer: 0
-  m_Name: UI
+  m_Name: Bootstrap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1531505096
+--- !u!114 &1654875536
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1531505095}
+  m_GameObject: {fileID: 1654875535}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5fb40d41745d8f34ab58db7c31bd1d2f, type: 3}
+  m_Script: {fileID: 11500000, guid: 59f3bcdcfb6bd1443ac6b22af97ffba7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.UI.UIManager
---- !u!4 &1531505097
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Monetization.AdsManager
+--- !u!114 &1654875537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654875535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3905ef0162a09874198da469918d80a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Monetization.MonetizationManager
+--- !u!114 &1654875538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654875535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d76cfb76a08a2c4f831f98a258816c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.AudioManager
+--- !u!114 &1654875539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654875535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f986b6fc97ad374ca316b4a295fbb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Gameplay.TimerManager
+--- !u!114 &1654875540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654875535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea50053ef6abaa0468af5a678a11753c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Gameplay.HangmanGameManager
+--- !u!114 &1654875541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654875535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f35215b07a90644b8af20086a546acf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.WordManager
+--- !u!114 &1654875542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654875535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7822add6d26a0ee4aabfd18e98c206a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.LocalizationManager
+--- !u!114 &1654875543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654875535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94382668b6322dd44825b217f3326118, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.LevelManager
+--- !u!114 &1654875544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654875535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbfbb518ff71cb14faebed9b0265b2e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Matatiempo.Core.GameManager
+  startupLanguage: es
+--- !u!4 &1654875545
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1531505095}
+  m_GameObject: {fileID: 1654875535}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -408,6 +408,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 912327432}
-  - {fileID: 1499748743}
-  - {fileID: 1531505097}
+  - {fileID: 941531333}
+  - {fileID: 1654875545}
+  - {fileID: 1649538311}

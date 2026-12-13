@@ -17,6 +17,8 @@ namespace Matatiempo.Core
         public static event Action GameWon;
         public static event Action GameLost;
         public static event Action<int> LivesChanged;
+        public static event Action RewardedLifeGranted;
+        public static event Action LivesExhausted;
 
         public static void NotifyStateChanged(GameState previous, GameState current)
         {
@@ -81,6 +83,16 @@ namespace Matatiempo.Core
         public static void NotifyLivesChanged(int lives)
         {
             LivesChanged?.Invoke(lives);
+        }
+
+        public static void NotifyRewardedLifeGranted()
+        {
+            RewardedLifeGranted?.Invoke();
+        }
+
+        public static void NotifyLivesExhausted()
+        {
+            LivesExhausted?.Invoke();
         }
     }
 }

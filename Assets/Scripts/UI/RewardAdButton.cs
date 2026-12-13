@@ -37,6 +37,7 @@ namespace Matatiempo.UI
             {
                 int lives = MainMenuUIManager.AddLives(1);
                 GameEvents.NotifyLivesChanged(lives);
+                GameEvents.NotifyRewardedLifeGranted();
             }
         }
 

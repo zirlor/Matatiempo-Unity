@@ -74,5 +74,20 @@ namespace Matatiempo.Core
         {
             SolvedWords++;
         }
+
+        /// <summary>
+        /// Reinicia la palabra actual sin avanzar el índice (tras fallar una palabra).
+        /// </summary>
+        public string RetryCurrentWord()
+        {
+            if (_words == null || _words.Count == 0)
+            {
+                return null;
+            }
+            int indice = Mathf.Max(0, CurrentWordIndex - 1);
+            CurrentWord = _words[indice].word;
+            CurrentClue = _words[indice].clue;
+            return CurrentWord;
+        }
     }
 }

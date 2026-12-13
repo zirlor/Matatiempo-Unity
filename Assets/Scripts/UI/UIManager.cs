@@ -3,6 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using Matatiempo.Core;
+using Matatiempo.Gameplay;
 
 namespace Matatiempo.UI
 {
@@ -15,7 +16,6 @@ namespace Matatiempo.UI
         private ResultView _resultView;
         private bool _landscape;
         private CanvasScaler _scaler;
-        private float _lastLivesPoll;
 
         private void Awake()
         {
@@ -47,16 +47,13 @@ namespace Matatiempo.UI
                 ApplyReferenceResolution();
                 RebuildAllViews();
             }
-            if (Time.unscaledTime - _lastLivesPoll >= 2f)
-            {
-                _lastLivesPoll = Time.unscaledTime;
-                LivesManager.GetLives();
-            }
+            // Las vidas se refrescan por eventos (GameEvents.LivesChanged); sin polling.
         }
 
         private void ApplyReferenceResolution()
         {
-            _scaler.referenceResolution = _landscape ? new Vector2(1920, 1080) : new Vector2(540, 960);
+            // Resolución de referencia fija exigida por el MASTER PROMPT (1080x1920).
+            _scaler.referenceResolution = new Vector2(1080, 1920);
         }
 
         public void RebuildAllViews()
@@ -96,18 +93,20 @@ namespace Matatiempo.UI
             var canvasGo = new GameObject("Canvas");
             canvasGo.transform.SetParent(transform, false);
             var canvas = canvasGo.AddComponent<Canvas>();
+            // Overlay: el HUD debe quedar siempre por encima del render 3D.
+            // Con ScreenSpaceCamera el plano de UI quedaba detrás de la geometría del túnel.
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100;
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.referenceResolution = new Vector2(1080, 1920);
             scaler.matchWidthOrHeight = 0.5f;
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             _scaler = scaler;
             canvasGo.AddComponent<GraphicRaycaster>();
 
-            Image background = UIUtils.CreateImage((RectTransform)canvas.transform, "Background", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, UIUtils.PanelColor);
-            UIUtils.ApplySprite(background, "Sprites/UI/background");
-
+            // Sin fondo opaco en el Canvas: el modo 3D debe verse bajo el HUD.
+            // Cada vista (menú / resultados) aporta su propio fondo opaco.
             RectTransform safeArea = CreatePanel("SafeArea", canvas.transform);
             safeArea.gameObject.AddComponent<SafeAreaPanel>();
 
@@ -122,6 +121,30 @@ namespace Matatiempo.UI
             RectTransform resultRoot = CreatePanel("ResultView", safeArea);
             _resultView = resultRoot.gameObject.AddComponent<ResultView>();
             _resultView.Rebuild();
+
+            EnsureEscenario3D();
+        }
+
+        /// <summary>
+        /// Crea el controlador 3D del túnel de puertas selladas si no existe.
+        /// La cámara pasa a perspectiva para el modo 3D.
+        /// </summary>
+        private static void EnsureEscenario3D()
+        {
+            if (FindObjectOfType<DoorEscape3DController>() != null)
+            {
+                return;
+            }
+            Camera camara = Camera.main;
+            if (camara != null)
+            {
+                camara.orthographic = false;
+                camara.fieldOfView = 60f;
+                camara.nearClipPlane = 0.1f;
+                camara.farClipPlane = 200f;
+            }
+            GameObject anclaje = new GameObject("DoorEscape3D");
+            anclaje.AddComponent<DoorEscape3DController>();
         }
 
         private static RectTransform CreatePanel(string name, Transform parent)

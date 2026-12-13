@@ -1,0 +1,25 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.5/staging' branch; Version is '6000.5.0f1 (88b47c5e7076) revision 8959100'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) ProfessionalWorkstation' Language: 'es' Physical Memory: 130993 MB
+[Licensing::IpcConnector] Channel LicenseClient-zirow doesn't exist
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-14T22:18:17Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 44308)
+Starting IPC server.
+Waiting for clients to connect on \\.\pipe\Unity-LicenseClient-zirow, press Ctrl-C to exit.
+
+COMMAND LINE ARGUMENTS:
+C:\Users\zirow\AppData\Local\Unity\editors\6000.5.0f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+C:\Users\zirow\source\repos\Matatiempo-Unity
+-executeMethod
+Matatiempo.EditorTools.ImportadorAssets.Importar
+-logFile
+C:\Users\zirow\source\repos\Matatiempo-Unity\BuildLogs\ImportarAssets.log
+Successfully changed project path to: C:\Users\zirow\source\repos\Matatiempo-Unity
+C:/Users/zirow/source/repos/Matatiempo-Unity
+Exiting without the bug reporter. Application will terminate with return code 1Shut down.

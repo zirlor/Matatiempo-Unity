@@ -1,0 +1,42 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.5/staging' branch; Version is '6000.5.0f1 (88b47c5e7076) revision 8959100'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-zirow" at "2026-11-11T18:35:11.6535181Z"
+OS: 'Windows 11  (10.0.26300) ProfessionalWorkstation' Language: 'es' Physical Memory: 130993 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-11T18:35:11Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 109460, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              938f9ef295424833b494e8b98a81698b
+  Correlation Id:          47a5f631519fea3d2395c91e28398e90
+  External correlation Id: 5531217881171781153
+  Machine Id:              OYkETwVWfuwS+EcRT0y/rlP7RJs=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-zirow" (connect: 0.00s, validation: 0.00s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-zirow-notifications" at "2026-11-11T18:35:11.7448842Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4673069560292-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.11s
+
+COMMAND LINE ARGUMENTS:
+C:\Users\zirow\AppData\Local\Unity\editors\6000.5.0f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+C:\Users\zirow\source\repos\Matatiempo-Unity
+-executeMethod
+BuildAAB.Build
+-logFile
+C:\Users\zirow\source\repos\Matatiempo-Unity\BuildLogs\UnityBuild_AAB_20261111_143510.log
+Successfully changed project path to: C:\Users\zirow\source\repos\Matatiempo-Unity
+C:/Users/zirow/source/repos/Matatiempo-Unity
+Exiting without the bug reporter. Application will terminate with return code 1

@@ -1,7 +1,7 @@
 {
   "language": "es",
   "entries": [
-    { "key": "subtitle", "value": "El Ahorcado" },
+    { "key": "subtitle", "value": "El Túnel de las Puertas" },
     { "key": "hint", "value": "Adivina las palabras antes de que el tiempo se agote" },
     { "key": "settings", "value": "Ajustes" },
     { "key": "language", "value": "Idioma" },
@@ -16,7 +16,7 @@
     { "key": "add_life", "value": "Obtener vida (+1)" },
     { "key": "resume_ad", "value": "Ver anuncio para continuar" },
     { "key": "menu_main", "value": "Menú principal" },
-    { "key": "title_lost", "value": "Perdiste" },
+    { "key": "title_lost", "value": "Puerta sellada" },
     { "key": "title_level_completed", "value": "¡Nivel {0} completado!" },
     { "key": "title_add_life", "value": "¡+1 vida!" },
     { "key": "consent_title", "value": "Consentimiento de anuncios" },
@@ -28,7 +28,7 @@
     { "key": "consent_disabled", "value": "Desactivados" },
     { "key": "instructions_title", "value": "Cómo jugar" },
     { "key": "instructions_step1", "value": "Adivina la palabra oculta letra a letra." },
-    { "key": "instructions_step2", "value": "Cada fallo dibuja una parte del ahorcado — tienes 6 intentos." },
+    { "key": "instructions_step2", "value": "Cada fallo apaga una antorcha — tienes 6 intentos." },
     { "key": "instructions_step3", "value": "Completa la palabra antes de que se agote el tiempo." },
     { "key": "instructions_step4", "value": "Sin vidas? Ve un anuncio recompensado para continuar." },
     { "key": "instructions_close", "value": "Entendido" },

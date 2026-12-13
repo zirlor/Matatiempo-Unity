@@ -6,17 +6,17 @@ public static class SetKeystorePasswords
 {
     static SetKeystorePasswords()
     {
-        // Solo establecer si no están ya definidas
-        if (string.IsNullOrEmpty(PlayerSettings.Android.keystorePass))
+        // Solo establecer si no están ya definidas; nunca desde literales versionados.
+        string keystorePass = System.Environment.GetEnvironmentVariable("MATATIEMPO_KEYSTORE_PASS");
+        if (!string.IsNullOrEmpty(keystorePass) && string.IsNullOrEmpty(PlayerSettings.Android.keystorePass))
         {
-            PlayerSettings.Android.keystorePass = "Derowin.22";
+            PlayerSettings.Android.keystorePass = keystorePass;
         }
-        if (string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+        string keyaliasPass = System.Environment.GetEnvironmentVariable("MATATIEMPO_KEYALIAS_PASS");
+        if (!string.IsNullOrEmpty(keyaliasPass) && string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
         {
-            PlayerSettings.Android.keyaliasPass = "Derowin.22";
+            PlayerSettings.Android.keyaliasPass = keyaliasPass;
         }
         PlayerSettings.Android.useCustomKeystore = true;
-        // Opcional: asegurar ruta del keystore
-        // PlayerSettings.Android.keystoreName = "C:/Users/zirow/source/repos/IMRtecnologygroup/polixgamestudio/keystore/matatiempo-release.keystore";
     }
 }

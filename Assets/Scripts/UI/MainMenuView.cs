@@ -17,6 +17,17 @@ namespace Matatiempo.UI
         private TextMeshProUGUI _hintText;
         private TextMeshProUGUI _consentStateLabel;
         private InstructionsModal _instructionsModal;
+        private GameObject _avisoVidas;
+
+        private void OnEnable()
+        {
+            GameEvents.LivesExhausted += HandleLivesExhausted;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.LivesExhausted -= HandleLivesExhausted;
+        }
 
         protected override void Build()
         {
@@ -42,6 +53,37 @@ namespace Matatiempo.UI
             _manager.Initialize(modal, livesText, settingsButton, closeButton);
             BuildConsentModal(root);
             BuildInstructionsModal(root);
+            BuildAvisoVidas(root);
+        }
+
+        /// <summary>
+        /// Panel de "sin vidas": evita el soft-lock ofreciendo el anuncio recompensado.
+        /// </summary>
+        private void BuildAvisoVidas(RectTransform root)
+        {
+            RectTransform modal = UIUtils.CreateRect("AvisoVidas", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            UIUtils.CreateImage(modal, "Dim", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.72f));
+            TextMeshProUGUI titulo = UIUtils.CreateCenteredText("Titulo", modal, "Sin vidas", 44, UIUtils.TextColor, new Vector2(0, 80), new Vector2(600, 60));
+            titulo.raycastTarget = false;
+            TextMeshProUGUI detalle = UIUtils.CreateCenteredText("Detalle", modal, "Pulsa +1 para ver un anuncio y continuar.", 24, UIUtils.TextColor, new Vector2(0, 0), new Vector2(600, 80));
+            detalle.raycastTarget = false;
+            Button cerrar = UIUtils.CreateCenteredButton("Cerrar", modal, "Entendido", 28, new Vector2(0, -140), new Vector2(320, 70), () =>
+            {
+                if (_avisoVidas != null)
+                {
+                    _avisoVidas.SetActive(false);
+                }
+            });
+            _avisoVidas = modal.gameObject;
+            _avisoVidas.SetActive(false);
+        }
+
+        private void HandleLivesExhausted()
+        {
+            if (_avisoVidas != null)
+            {
+                _avisoVidas.SetActive(true);
+            }
         }
 
         public override void RefreshLocalization()
@@ -136,6 +178,7 @@ namespace Matatiempo.UI
             UIUtils.ApplySprite(icon, "Sprites/UI/PaperStyle/icon_star");
 
             TextMeshProUGUI livesText = UIUtils.CreateCenteredText("LivesText", livesBox, "x3", livesFont, UIUtils.TextColor, livesTextPos, livesTextSize);
+            livesText.raycastTarget = false;
 
             RewardAdButton.Create(hudLeft, "RewardedAdButton", "+1", rewardFont, rewardSize);
 
@@ -163,9 +206,12 @@ namespace Matatiempo.UI
         {
             if (IsLandscape)
             {
-                UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 96, UIUtils.TextColor, new Vector2(0, 280), new Vector2(900, 120));
+                TextMeshProUGUI titleText = UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 96, UIUtils.TextColor, new Vector2(0, 280), new Vector2(900, 120));
+                titleText.raycastTarget = false;
                 _subtitleText = UIUtils.CreateCenteredText("Subtitle", root, LocalizationManager.Instance.GetText("subtitle"), 52, UIUtils.PrimaryColor, new Vector2(0, 180), new Vector2(700, 80));
+                _subtitleText.raycastTarget = false;
                 _hintText = UIUtils.CreateCenteredText("Hint", root, LocalizationManager.Instance.GetText("hint"), 30, UIUtils.TextColor, new Vector2(0, 110), new Vector2(900, 60));
+                _hintText.raycastTarget = false;
 
                 _levelGridRect = UIUtils.CreateCenteredRect("LevelGrid", root, new Vector2(0, -70), new Vector2(900, 140));
                 _levelGrid = _levelGridRect.gameObject.AddComponent<GridLayoutGroup>();
@@ -178,9 +224,12 @@ namespace Matatiempo.UI
             }
             else
             {
-                UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 46, UIUtils.TextColor, new Vector2(0, 430), new Vector2(410, 66));
+                TextMeshProUGUI titleText = UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 46, UIUtils.TextColor, new Vector2(0, 430), new Vector2(410, 66));
+                titleText.raycastTarget = false;
                 _subtitleText = UIUtils.CreateCenteredText("Subtitle", root, LocalizationManager.Instance.GetText("subtitle"), 26, UIUtils.PrimaryColor, new Vector2(0, 388), new Vector2(360, 38));
+                _subtitleText.raycastTarget = false;
                 _hintText = UIUtils.CreateCenteredText("Hint", root, LocalizationManager.Instance.GetText("hint"), 18, UIUtils.TextColor, new Vector2(0, 352), new Vector2(410, 34));
+                _hintText.raycastTarget = false;
 
                 _levelGridRect = UIUtils.CreateCenteredRect("LevelGrid", root, new Vector2(0, 10), new Vector2(410, 300));
                 _levelGrid = _levelGridRect.gameObject.AddComponent<GridLayoutGroup>();
@@ -252,8 +301,10 @@ namespace Matatiempo.UI
             windowBg.color = UIUtils.PanelColor;
             UIUtils.AddPaperShadow(window.gameObject);
 
-            UIUtils.CreateCenteredText("ModalTitle", window, LocalizationManager.Instance.GetText("settings"), titleFont, UIUtils.TextColor, titlePos, titleSize);
-            UIUtils.CreateCenteredText("LanguageTitle", window, LocalizationManager.Instance.GetText("language"), languageFont, UIUtils.PrimaryColor, languagePos, languageSize);
+            TextMeshProUGUI settingsTitle = UIUtils.CreateCenteredText("ModalTitle", window, LocalizationManager.Instance.GetText("settings"), titleFont, UIUtils.TextColor, titlePos, titleSize);
+            settingsTitle.raycastTarget = false;
+            TextMeshProUGUI languageTitle = UIUtils.CreateCenteredText("LanguageTitle", window, LocalizationManager.Instance.GetText("language"), languageFont, UIUtils.PrimaryColor, languagePos, languageSize);
+            languageTitle.raycastTarget = false;
 
             closeButton = UIUtils.CreateButton("CloseButton", window, "X", 30, UIUtils.TextColor, Vector2.one, Vector2.one, new Vector2(-72, -72), new Vector2(-16, -16), () => _manager.CloseSettings());
 
@@ -316,11 +367,16 @@ namespace Matatiempo.UI
                 buttonFont = 20;
             }
 
-            UIUtils.CreateCenteredText("ConsentTitle", window, LocalizationManager.Instance.GetText("consent_label"), labelFont, UIUtils.PrimaryColor, labelPos, labelSize);
+            TextMeshProUGUI consentLabel = UIUtils.CreateCenteredText("ConsentTitle", window, LocalizationManager.Instance.GetText("consent_label"), labelFont, UIUtils.PrimaryColor, labelPos, labelSize);
+            consentLabel.raycastTarget = false;
 
             string state = LocalizationManager.Instance.GetText(MonetizationManager.GetConsent() ? "consent_enabled" : "consent_disabled");
             Button toggle = UIUtils.CreateCenteredButton("ConsentToggle", window, state, buttonFont, buttonPos, buttonSize, ToggleConsent);
             _consentStateLabel = toggle.transform.GetChild(0).gameObject.GetComponent<TextMeshProUGUI>();
+            if (_consentStateLabel != null)
+            {
+                _consentStateLabel.raycastTarget = false;
+            }
         }
 
         private void ToggleConsent()
@@ -392,9 +448,11 @@ namespace Matatiempo.UI
             windowBg.color = UIUtils.PanelColor;
             UIUtils.AddPaperShadow(window.gameObject);
 
-            UIUtils.CreateCenteredText("ModalTitle", window, LocalizationManager.Instance.GetText("consent_title"), titleFont, UIUtils.TextColor, titlePos, titleSize);
+            TextMeshProUGUI consentTitle = UIUtils.CreateCenteredText("ModalTitle", window, LocalizationManager.Instance.GetText("consent_title"), titleFont, UIUtils.TextColor, titlePos, titleSize);
+            consentTitle.raycastTarget = false;
 
             TextMeshProUGUI bodyText = UIUtils.CreateCenteredText("ModalBody", window, LocalizationManager.Instance.GetText("consent_body"), 22, UIUtils.TextColor, bodyPos, bodySize);
+            bodyText.raycastTarget = false;
             bodyText.enableWordWrapping = true;
             bodyText.enableAutoSizing = true;
             bodyText.fontSizeMin = 16;
@@ -495,6 +553,7 @@ namespace Matatiempo.UI
                 {
                     label.text = string.Format(LocalizationManager.Instance.GetText("level_format"), level);
                     label.fontSize = fontSize;
+                    label.raycastTarget = false;
                 }
                 RectTransform rt = child.GetComponent<RectTransform>();
                 if (rt != null)
