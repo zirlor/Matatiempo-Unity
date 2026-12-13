@@ -53,3 +53,8 @@ Thumbs.db
 # Firebase hosting local
 firebase.json
 hosting/
+keystore/
+Releases/
+.utmp/
+Obj/
+BuildScripts/native-debug-symbols.zip
