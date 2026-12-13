@@ -161,53 +161,67 @@ namespace Matatiempo.UI
 
         private void BuildLevelArea(RectTransform root)
         {
-            // El bloque de texto se ancla al centro de la pantalla; en formatos
-            // cortos el título queda demasiado alto y toca el TopHUD. Se baja solo lo necesario
-            // para dejar 24 px de holgura sobre la altura del HUD.
+            // Bloque de título anclado al borde superior, justo debajo del TopHUD.
             float hudHeight = IsLandscape ? 96f : 80f;
-            float canvasHeight = root.rect.height > 0f ? root.rect.height : (IsLandscape ? 1080f : 960f);
-            float titleY = IsLandscape ? 280f : 430f;
+            float topOffset = -(hudHeight + 24f);
             float titleHeight = IsLandscape ? 120f : 66f;
-            float maxTitleTop = canvasHeight - hudHeight - 24f;
-            float titleTop = canvasHeight * 0.5f + titleY + titleHeight * 0.5f;
-            float titleShift = -Mathf.Max(0f, titleTop - maxTitleTop);
+            float subtitleHeight = IsLandscape ? 80f : 38f;
+            float hintHeight = IsLandscape ? 60f : 34f;
+            float gap = IsLandscape ? 16f : 10f;
+            float titleWidth = IsLandscape ? 900f : 410f;
+            float subtitleWidth = IsLandscape ? 700f : 360f;
+            float hintWidth = IsLandscape ? 900f : 410f;
+
+            float blockHeight = titleHeight + gap + subtitleHeight + gap + hintHeight;
+            RectTransform block = UIUtils.CreateRect("TitleBlock", root, new Vector2(0, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero);
+            block.pivot = new Vector2(0.5f, 1f);
+            block.anchoredPosition = new Vector2(0f, topOffset);
+            block.sizeDelta = new Vector2(0f, blockHeight);
+
+            RectTransform titleRect = UIUtils.CreateRect("Title", block, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-titleWidth * 0.5f, -titleHeight), new Vector2(titleWidth * 0.5f, 0f));
+            var titleText = UIUtils.CreateText("Label", titleRect, "MATATIEMPO", IsLandscape ? 96 : 46, UIUtils.TextColor, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            titleText.alignment = TextAlignmentOptions.Center;
+            titleText.enableWordWrapping = false;
+            titleText.raycastTarget = false;
+
+            float subtitleTop = -(titleHeight + gap);
+            RectTransform subtitleRect = UIUtils.CreateRect("Subtitle", block, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-subtitleWidth * 0.5f, subtitleTop - subtitleHeight), new Vector2(subtitleWidth * 0.5f, subtitleTop));
+            _subtitleText = UIUtils.CreateText("Label", subtitleRect, LocalizationManager.Instance.GetText("subtitle"), IsLandscape ? 52 : 26, UIUtils.PrimaryColor, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            _subtitleText.alignment = TextAlignmentOptions.Center;
+            _subtitleText.enableWordWrapping = false;
+            _subtitleText.raycastTarget = false;
+
+            float hintTop = -(titleHeight + gap + subtitleHeight + gap);
+            RectTransform hintRect = UIUtils.CreateRect("Hint", block, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-hintWidth * 0.5f, hintTop - hintHeight), new Vector2(hintWidth * 0.5f, hintTop));
+            _hintText = UIUtils.CreateText("Label", hintRect, LocalizationManager.Instance.GetText("hint"), IsLandscape ? 30 : 18, UIUtils.TextColor, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            _hintText.alignment = TextAlignmentOptions.Center;
+            _hintText.enableWordWrapping = false;
+            _hintText.raycastTarget = false;
+
+            // Grid centrado entre el bloque de texto y el margen del banner de LevelPlay.
+            float canvasHeight = IsLandscape ? 1080f : 960f;
+            float hintBottom = topOffset - blockHeight;
+            float hintBottomAbs = canvasHeight + hintBottom;
+            float bannerTop = 120f;
+            float gridCenter = (hintBottomAbs + bannerTop) * 0.5f;
+            float gridPositionY = gridCenter - canvasHeight * 0.5f;
 
             if (IsLandscape)
             {
-                var titleText = UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 96, UIUtils.TextColor, new Vector2(0, 280f + titleShift), new Vector2(900, 120));
-                titleText.raycastTarget = false;
-                _subtitleText = UIUtils.CreateCenteredText("Subtitle", root, LocalizationManager.Instance.GetText("subtitle"), 52, UIUtils.PrimaryColor, new Vector2(0, 180f + titleShift), new Vector2(700, 80));
-                _subtitleText.raycastTarget = false;
-                _hintText = UIUtils.CreateCenteredText("Hint", root, LocalizationManager.Instance.GetText("hint"), 30, UIUtils.TextColor, new Vector2(0, 110f + titleShift), new Vector2(900, 60));
-                _hintText.raycastTarget = false;
-
-                _levelGridRect = UIUtils.CreateCenteredRect("LevelGrid", root, new Vector2(0, -70), new Vector2(900, 140));
-                _levelGrid = _levelGridRect.gameObject.AddComponent<GridLayoutGroup>();
-                _levelGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
-                _levelGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
-                _levelGrid.childAlignment = TextAnchor.MiddleCenter;
-                _levelGrid.spacing = new Vector2(20, 20);
-                _levelGrid.cellSize = new Vector2(150, 100);
-                _levelGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+                _levelGridRect = UIUtils.CreateCenteredRect("LevelGrid", root, new Vector2(0, gridPositionY), new Vector2(900, 140));
             }
             else
             {
-                var titleText = UIUtils.CreateCenteredText("Title", root, "MATATIEMPO", 46, UIUtils.TextColor, new Vector2(0, 430f + titleShift), new Vector2(410, 66));
-                titleText.raycastTarget = false;
-                _subtitleText = UIUtils.CreateCenteredText("Subtitle", root, LocalizationManager.Instance.GetText("subtitle"), 26, UIUtils.PrimaryColor, new Vector2(0, 388f + titleShift), new Vector2(360, 38));
-                _subtitleText.raycastTarget = false;
-                _hintText = UIUtils.CreateCenteredText("Hint", root, LocalizationManager.Instance.GetText("hint"), 18, UIUtils.TextColor, new Vector2(0, 352f + titleShift), new Vector2(410, 34));
-                _hintText.raycastTarget = false;
-
-                _levelGridRect = UIUtils.CreateCenteredRect("LevelGrid", root, new Vector2(0, 10), new Vector2(410, 300));
-                _levelGrid = _levelGridRect.gameObject.AddComponent<GridLayoutGroup>();
-                _levelGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
-                _levelGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
-                _levelGrid.childAlignment = TextAnchor.MiddleCenter;
-                _levelGrid.spacing = new Vector2(20, 13);
-                _levelGrid.cellSize = new Vector2(190, 82);
-                _levelGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+                _levelGridRect = UIUtils.CreateCenteredRect("LevelGrid", root, new Vector2(0, gridPositionY), new Vector2(410, 300));
             }
+
+            _levelGrid = _levelGridRect.gameObject.AddComponent<GridLayoutGroup>();
+            _levelGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            _levelGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            _levelGrid.childAlignment = TextAnchor.MiddleCenter;
+            _levelGrid.spacing = new Vector2(20, IsLandscape ? 20f : 13f);
+            _levelGrid.cellSize = new Vector2(IsLandscape ? 150f : 190f, IsLandscape ? 100f : 82f);
+            _levelGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
 
             RebuildLevels();
         }
