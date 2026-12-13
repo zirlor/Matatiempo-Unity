@@ -58,3 +58,9 @@ Releases/
 .utmp/
 Obj/
 BuildScripts/native-debug-symbols.zip
+
+# Editor/temporario
+UserSettings/
+Assets/_Recovery/
+Assets/Barking_Dog/
+Assets/Barking_Dog.meta
