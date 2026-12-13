@@ -34,6 +34,11 @@
     { "key": "instructions_close", "value": "Compris" },
     { "key": "clue_title", "value": "Indice" },
     { "key": "clue_close", "value": "Fermer" },
-    { "key": "clue_fallback", "value": "Aucun indice pour ce mot..." }
-  ]
+    { "key": "clue_fallback", "value": "Aucun indice pour ce mot..." },
+        { "key": "lives_rescue_title", "value": "Plus de vies" },
+        { "key": "lives_rescue_body", "value": "Revenez dans {0} pour gagner une vie, ou regardez une publicité pour gagner une vie maintenant." },
+        { "key": "lives_rescue_ad", "value": "Voir une pub (+1)" },
+        { "key": "lives_rescue_loading", "value": "Chargement de la pub..." },
+        { "key": "lives_rescue_close", "value": "Fermer" }
+      ]
 }

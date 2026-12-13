@@ -34,6 +34,11 @@
     { "key": "instructions_close", "value": "Got it" },
     { "key": "clue_title", "value": "Hint" },
     { "key": "clue_close", "value": "Close" },
-    { "key": "clue_fallback", "value": "No hint available for this word..." }
-  ]
+    { "key": "clue_fallback", "value": "No hint available for this word..." },
+        { "key": "lives_rescue_title", "value": "No lives" },
+        { "key": "lives_rescue_body", "value": "Come back in {0} to get a life, or watch an ad to get a life now." },
+        { "key": "lives_rescue_ad", "value": "Watch ad (+1)" },
+        { "key": "lives_rescue_loading", "value": "Loading ad..." },
+        { "key": "lives_rescue_close", "value": "Close" }
+      ]
 }
