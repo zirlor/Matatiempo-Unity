@@ -138,19 +138,23 @@ namespace Matatiempo.Core
 
         public static int AddLives(int amount)
         {
-            int lives = Mathf.Max(0, Mathf.Min(MaxLives, GetLives() + amount));
+            int previous = GetLives();
+            int lives = Mathf.Max(0, Mathf.Min(MaxLives, previous + amount));
             PlayerPrefs.SetInt(LivesKey, lives);
 
-            // Cualquier cambio de vidas reinicia el ciclo de regeneración:
-            // si se llega al máximo se limpia la marca; si no, empieza de ahora.
+            // La marca representa el ciclo base, no cada concesión de vida.
+            // Se inicializa solo al salir del máximo (3 -> <3) si no hay marca;
+            // se limpia al llegar al máximo. Transiciones internas (2→1, 1→0,
+            // 0→1, 1→2) conservan el ciclo acumulado.
             if (lives >= MaxRegenLives)
             {
                 ClearRegenTimestamp_NoSave();
             }
-            else
+            else if (previous >= MaxRegenLives && GetRegenTimestamp() <= 0)
             {
                 SetRegenTimestamp_NoSave(NowTicks());
             }
+
             // Flush a disco solo en operaciones explícitas de modificación.
             PlayerPrefs.Save();
             InvalidateCache();
